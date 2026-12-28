@@ -114,7 +114,7 @@ Because of this, **Fuse must not add or change rows in a past day**. A refund is
 You need Python 3.10+ and this repository.
 
 ```bash
-git clone <this repo> fuse-subnet && cd fuse-subnet
+git clone https://github.com/gordonaztech/fuse.git && cd fuse
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e .
 ```

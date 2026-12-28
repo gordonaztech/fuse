@@ -25,7 +25,7 @@ The validator signs weights with its **hotkey** only. It never loads the coldkey
 ## 2. Install
 
 ```bash
-git clone <this repo> fuse-subnet && cd fuse-subnet
+git clone https://github.com/gordonaztech/fuse.git && cd fuse
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e . "bittensor==11.3.2"
 cp .env.validator.example .env
