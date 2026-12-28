@@ -46,7 +46,7 @@ Fuse partner <CODE>
 With btcli:
 
 ```bash
-btcli wallet sign --wallet-name mywallet --wallet-hotkey partner1 --use-hotkey --message "Fuse partner AB12CD34"
+btcli wallet sign --wallet mywallet --wallet-hotkey partner1 --use-hotkey --message "Fuse partner AB12CD34"
 ```
 
 - `--use-hotkey` matters. Sign with the **hotkey**, not the coldkey.
