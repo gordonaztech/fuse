@@ -2,16 +2,19 @@
 
 Pay day T uses only ledger rows dated before T, so every input is complete when T starts.
 
-  1. A payment clears on payment day + hold (card 45 days, crypto 7). Payments clearing on T are the day's sales.
+  1. A crypto payment clears on payment day + 1. A card payment clears on payment day + 30, and pays an early
+     share (CARD_EARLY_RATE, 15 of the 30 cents) on payment day + 1. Every payment a customer makes counts, for as
+     long as the customer pays.
   2. Refunds of that payment dated before T come off it. Nothing left = nothing earned.
-  3. It counts only if it was made within 365 days of the customer's first payment.
-  4. One customer counts for at most $500 per calendar month.
-  5. Its code must belong to a partner whose signature verifies and whose hotkey is registered. If not: burned.
-  6. The partner is owed RATE x the counted dollars, less refunds that arrived after clearing (those dated T-1),
-     less any negative balance carried from earlier days.
+  3. One customer counts for at most CUSTOMER_CAP_USD per calendar month.
+  4. Its code must belong to a partner whose signature verifies and whose hotkey is registered. If not: burned.
+  5. On the day a payment clears the partner is owed RATE x the counted dollars, less the early share already paid
+     for it. If refunds made the early share too much, the difference is owed back.
+  6. Refunds that arrive after clearing (those dated T-1) and any negative balance from earlier days come off.
   7. Dollars become alpha at the 7-day average alpha price.
-  8. If all partners together are owed more than the pot, everyone is scaled down by the same factor.
-  9. weight = alpha / miner slot. Everything else goes to UID 0 and is burned.
+  8. If all partners together are owed more than the miner emission of the day, everyone is scaled down by the
+     same factor. There is no other ceiling.
+  9. weight = alpha / miner emission. Everything else goes to UID 0 and is burned.
 """
 from __future__ import annotations
 
@@ -19,8 +22,10 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from .config import Config
-from .days import DAY_MS, add_days, month_of
+from .days import add_days, month_of
 from .ledger import KINDS, Row
+
+EARLY = ":early"      # key suffix in `credited` for the early share of a card payment
 
 
 @dataclass
@@ -28,10 +33,10 @@ class DayResult:
     day: str
     shadow: bool
     price_usd: float
-    scale: float = 1.0                                           # 1.0 unless the pot was exceeded
+    scale: float = 1.0                                           # 1.0 unless more was owed than the miner emission
     codes: dict[str, dict] = field(default_factory=dict)         # code -> the per-code line (see score_day)
     hotkeys: dict[str, float] = field(default_factory=dict)      # hotkey -> alpha owed for the day, after scaling
-    credited: dict[str, dict] = field(default_factory=dict)      # payment id -> {"code", "cents", "scale"}
+    credited: dict[str, dict] = field(default_factory=dict)      # payment id (+ ":early") -> {"code", "cents", "scale"}
     carry: dict[str, float] = field(default_factory=dict)        # code -> negative dollar balance carried forward
     unpaid: list[dict] = field(default_factory=list)             # cleared sales that earned nothing, with the reason
     notes: list[str] = field(default_factory=list)
@@ -61,7 +66,8 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
     registered      hotkeys registered on the subnet
     price_usd       the 7-day average alpha price in dollars
     carry_in        code -> negative dollar balance from the previous pay day
-    credited_before payment id -> {"code", "cents", "scale"} for payments credited on earlier pay days
+    credited_before payment id -> {"code", "cents", "scale"} for payments credited on earlier pay days, and
+                    payment id + ":early" -> {"code", "cents", "usd", "scale"} for early shares already paid
     """
     if price_usd <= 0:
         raise ValueError("price_usd must be positive")
@@ -93,6 +99,11 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
         hold = cfg.hold_days(p.kind)
         return None if hold is None else add_days(p.day, hold)
 
+    def early_day(p: Row) -> str | None:
+        if p.kind != "card" or not 0 < cfg.CARD_EARLY_RATE < cfg.RATE or not 0 < cfg.HOLD_EARLY_DAYS < cfg.HOLD_CARD_DAYS:
+            return None
+        return add_days(p.day, cfg.HOLD_EARLY_DAYS)
+
     def refunded_cents(p: Row) -> int:      # every refund of p seen so far
         return sum(-x.cents for x in refunds.get(p.id, []))
 
@@ -100,14 +111,16 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
     for p in payments.values():
         by_customer_month[(p.customer, month_of(p.at))].append(p)
 
-    # 1-5: sales clearing today
-    gross_cents: dict[str, int] = defaultdict(int)       # code -> counted cents
+    # 1-5: sales clearing today, and card sales getting their early share today
+    gross_cents: dict[str, int] = defaultdict(int)       # code -> counted cents clearing today
+    early_cents: dict[str, int] = defaultdict(int)       # code -> counted cents getting the early share today
+    early_paid: dict[str, float] = defaultdict(float)    # code -> early shares paid before, for sales clearing today
     lines: dict[str, dict] = {}
 
     def line(code: str) -> dict:
         if code not in lines:
-            lines[code] = {"hotkey": partners.get(code, ""), "sales": 0, "counted_usd": 0.0, "gross_usd": 0.0,
-                           "deducted_usd": 0.0, "carry_in_usd": 0.0, "owed_usd": 0.0, "carry_out_usd": 0.0, "alpha": 0.0}
+            lines[code] = {"hotkey": partners.get(code, ""), "sales": 0, "counted_usd": 0.0, "early_sales": 0, "early_usd": 0.0,
+                           "gross_usd": 0.0, "early_paid_usd": 0.0, "deducted_usd": 0.0, "carry_in_usd": 0.0, "owed_usd": 0.0, "carry_out_usd": 0.0, "alpha": 0.0}
         return lines[code]
 
     for p in payments.values():
@@ -116,15 +129,14 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
             if p.kind not in KINDS and add_days(p.day, 1) == day:
                 res.notes.append(f"payment {p.id} has unknown kind {p.kind!r}; it never clears")
             continue
-        if cd != day:
+        is_early = early_day(p) == day
+        if cd != day and not is_early:
             continue
         net = max(0, p.cents - refunded_cents(p))
         why = ""
         counted = net
         if net == 0:
             why = "refunded before clearing"
-        elif p.first and p.at - p.first > cfg.WINDOW_DAYS * DAY_MS:
-            why, counted = f"more than {cfg.WINDOW_DAYS} days after the customer's first payment", 0
         else:
             earlier = sum(max(0, q.cents - refunded_cents(q)) for q in by_customer_month[(p.customer, month_of(p.at))]
                           if (q.at, q.id) < (p.at, p.id))
@@ -139,10 +151,23 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
                 why = "code has no partner with a valid signature"
             elif hotkey not in registered:
                 why = "partner hotkey is not registered on the subnet"
+        if is_early:                         # the early share; a sale that cannot earn is listed on its clearing day
+            if not why:
+                early_cents[p.code] += counted
+                line(p.code)["early_sales"] += 1
+                res.credited[p.id + EARLY] = {"code": p.code, "cents": counted, "usd": _r(cfg.CARD_EARLY_RATE * counted / 100)}
+            continue
+        e = credited_before.get(p.id + EARLY)
+        paid_early = float(e["usd"]) * float(e.get("scale", 1.0)) if e else 0.0
         if why:
             res.unpaid.append({"id": p.id, "code": p.code, "usd": p.usd, "why": why})
+            back = paid_early - cfg.RATE * counted / 100        # early share paid, then refunded: owed back
+            if back > 1e-9:
+                early_paid[e["code"]] += back
+                line(e["code"])
             continue
         gross_cents[p.code] += counted
+        early_paid[p.code] += paid_early
         ln = line(p.code)
         ln["sales"] += 1
         res.credited[p.id] = {"code": p.code, "cents": counted}
@@ -169,19 +194,20 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
 
     # balances per code
     owed: dict[str, float] = {}
-    for code in sorted(set(gross_cents) | set(deducted) | set(carry_in)):
+    for code in sorted(set(gross_cents) | set(early_cents) | set(early_paid) | set(deducted) | set(carry_in)):
         ln = line(code)
-        gross = cfg.RATE * gross_cents.get(code, 0) / 100
-        net = gross + min(0.0, carry_in.get(code, 0.0)) - deducted.get(code, 0.0)
-        ln.update(counted_usd=_r(gross_cents.get(code, 0) / 100), gross_usd=_r(gross), deducted_usd=_r(deducted.get(code, 0.0)),
+        gross = cfg.RATE * gross_cents.get(code, 0) / 100 + cfg.CARD_EARLY_RATE * early_cents.get(code, 0) / 100
+        net = gross - early_paid.get(code, 0.0) + min(0.0, carry_in.get(code, 0.0)) - deducted.get(code, 0.0)
+        ln.update(counted_usd=_r(gross_cents.get(code, 0) / 100), early_usd=_r(early_cents.get(code, 0) / 100),
+                  gross_usd=_r(gross), early_paid_usd=_r(early_paid.get(code, 0.0)), deducted_usd=_r(deducted.get(code, 0.0)),
                   carry_in_usd=_r(min(0.0, carry_in.get(code, 0.0))), owed_usd=_r(max(0.0, net)), carry_out_usd=_r(min(0.0, net)))
         owed[code] = max(0.0, net)
         if net < -1e-9:
             res.carry[code] = _r(net)
 
-    # 7-8: dollars to alpha, then the pot ceiling
+    # 7-8: dollars to alpha. The only ceiling is the miner emission of the day
     total_alpha = sum(owed.values()) / price_usd
-    pot = min(cfg.POT_ALPHA_PER_DAY, cfg.MINER_SLOT_ALPHA_DAY)
+    pot = cfg.MINER_SLOT_ALPHA_DAY
     res.scale = _r(pot / total_alpha, 9) if total_alpha > pot else 1.0
     for code, usd in owed.items():
         a = usd / price_usd * res.scale
@@ -194,8 +220,9 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
     res.codes = {k: lines[k] for k in sorted(lines)}
     paid = sum(res.hotkeys.values())
     res.totals = {"sales": sum(ln["sales"] for ln in lines.values()), "counted_usd": _r(sum(gross_cents.values()) / 100),
-                  "owed_usd": _r(sum(owed.values())), "alpha_before_pot": _r(total_alpha), "alpha": _r(paid),
-                  "pot_alpha": pot, "burned_alpha": _r(cfg.MINER_SLOT_ALPHA_DAY - paid),
+                  "early_sales": sum(ln["early_sales"] for ln in lines.values()), "early_usd": _r(sum(early_cents.values()) / 100),
+                  "owed_usd": _r(sum(owed.values())), "alpha_before_scale": _r(total_alpha), "alpha": _r(paid),
+                  "burned_alpha": _r(cfg.MINER_SLOT_ALPHA_DAY - paid),
                   "unpaid_sales": len(res.unpaid), "unpaid_usd": _r(sum(u["usd"] for u in res.unpaid), 2)}
     return res
 
@@ -210,7 +237,7 @@ def weights(res: DayResult | None, uid_of: dict[str, int], burn_uid: int, cfg: C
                 continue                     # deregistered since the day was computed: burned
             w[uid] = w.get(uid, 0.0) + alpha / cfg.MINER_SLOT_ALPHA_DAY
         total = sum(w.values())
-        if total > 1.0:                      # cannot happen while the pot is below the slot; never pay more than all
+        if total > 1.0:                      # score_day already scales to the miner emission; never pay more than all
             w = {u: v / total for u, v in w.items()}
     w[burn_uid] = max(0.0, 1.0 - sum(w.values()))
     return w

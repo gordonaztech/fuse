@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Miners | share a personal link. They run no server |
-| Pay | 30 cents of alpha for every dollar a customer pays, for that customer's first 12 months |
+| Pay | 30 cents of alpha for every dollar a customer pays, for as long as that customer keeps paying |
 | Validators | read two public Fuse feeds, recompute pay with a public formula, set weights |
 | Not earned | burned through UID 0 |
 
@@ -17,7 +17,7 @@
 2. Sign in at [app.usefuse.io](https://app.usefuse.io), open **Invite friends**, then **Become a partner**. You get a code.
 3. Sign the text `Fuse partner <CODE>` with your hotkey and paste the signature.
 4. Share your link: `https://app.usefuse.io/?r=<CODE>`.
-5. When your customers pay, you earn. Card payments count after 45 days, crypto payments after 7.
+5. When your customers pay, you earn from the next day. Crypto payments pay in full the next day. Card payments pay half the next day and half after 30 days.
 
 The full steps are in [docs/miner.md](docs/miner.md).
 
@@ -26,17 +26,16 @@ The full steps are in [docs/miner.md](docs/miner.md).
 | Rule | Value |
 |---|---|
 | Rate | $0.30 owed per $1 a customer pays, paid in alpha |
-| How long | payments in the 365 days after that customer's first payment |
-| Hold before a payment counts | card 45 days, crypto 7 days |
-| Refund before the hold ends | the payment earns nothing |
-| Refund after the hold ends | taken off the partner's later earnings |
-| One customer | counts for at most $500 per calendar month |
+| How long | every payment, for as long as the customer keeps paying |
+| Crypto payment | all 30 cents the next day |
+| Card payment | 15 cents the next day, 15 cents when it clears after 30 days |
+| Refund | that money earns nothing. Anything already paid for it is taken off the partner's later earnings |
 | Alpha price used | 7-day average, in dollars |
-| Daily ceiling | 600 alpha for all partners together. Above it, everyone is scaled down equally |
+| How much is paid in a day | it follows sales: 30 cents per dollar, nothing more. The only limit is the chain's own miner emission of the day |
 | Who is paid | partners with a hotkey registered on SN47 and a valid signature |
 | Everything else | burned |
 
-There is no ranking and no top 10. Every cleared dollar earns the same.
+There is no ranking and no top 10. Every cleared dollar earns the same. The full terms, with the fine print, are in [docs/incentive.md](docs/incentive.md).
 
 ## Start here
 

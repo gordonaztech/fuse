@@ -65,10 +65,10 @@ One UTC day of payments and refunds.
 | `rows[].customer` | a scrambled customer ID, 16 hex characters. The same customer always gets the same ID. No name, no email |
 | `rows[].code` | the partner code credited with this customer. Empty if none |
 | `rows[].usd` | dollars paid. **Negative for a refund row** |
-| `rows[].kind` | `card` or `crypto`. Decides the hold: 45 or 7 days |
+| `rows[].kind` | `card` or `crypto`. Decides when it pays: card 15 cents per dollar the next day and the rest after 30 days, crypto all of it the next day |
 | `rows[].what` | what was bought: `plus`, `pro`, `max` or `credits`. Not used in the formula |
 | `rows[].at` | when the payment or refund happened, in milliseconds (UTC) |
-| `rows[].first` | when this customer first paid, in milliseconds. Used for the 365-day window |
+| `rows[].first` | when this customer first paid, in milliseconds. Not used by the pay formula since 0.2.0 (there is no time limit) |
 | `rows[].refund_of` | for a refund row, the `id` of the payment it refunds. Otherwise empty |
 | `hash` | fingerprint of the rows (below) |
 | `hashed` | a human note. Ignored by the validator, like any unknown field |
@@ -158,11 +158,11 @@ PY
 
 | Step | Do this |
 |---|---|
-| 1 | clearing day = day of `at` + 45 (card) or + 7 (crypto) |
-| 2 | subtract refund rows for this `id` dated before the clearing day |
-| 3 | check `at − first` is at most 365 days |
-| 4 | add this customer's earlier payments in the same calendar month (less refunds). Only what fits under $500 counts |
-| 5 | owed = counted × 0.30 |
+| 1 | clearing day = day of `at` + 30 (card) or + 1 (crypto). A card payment also has an early day: day of `at` + 1 |
+| 2 | subtract refund rows for this `id` dated before the day you are checking |
+| 3 | add this customer's earlier payments in the same calendar month (less refunds). Only what fits under $500 counts |
+| 4 | on the early day, owed = counted × 0.15 |
+| 5 | on the clearing day, owed = counted × 0.30, less what was paid on the early day |
 | 6 | alpha = owed ÷ the 7-day average alpha price in dollars |
 | 7 | weight = alpha ÷ 2,376 |
 

@@ -9,8 +9,9 @@ A miner on SN47 is a **partner**: someone who brings paying customers to [Fuse](
 ## What you earn
 
 - **30 cents of alpha for every dollar** your customer pays Fuse.
-- For that customer's **first 12 months** (365 days from their first payment).
-- A card payment counts **45 days** after it is made. A crypto payment counts after **7 days**.
+- For **as long as that customer keeps paying**. There is no time limit.
+- You start earning **the day after** a customer pays. A crypto payment pays all 30 cents the next day. A card payment pays **15 cents the next day** and the other **15 cents after 30 days**, when it clears.
+- Pay follows sales. There is no fixed daily pot to share.
 - There is no ranking. Five customers earn exactly five customers' worth.
 
 The formula and a worked example are in [incentive.md](incentive.md).
@@ -77,20 +78,18 @@ Anyone who signs up through it and pays is your customer.
 | Day | What happens |
 |---|---|
 | 0 | your customer pays by card |
-| 45 | the payment clears. About 01:00 UTC, validators add it to that day's weights |
-| 45 to 46 | the chain pays your hotkey during those 24 hours, a little each tempo (about every 72 minutes) |
+| 1 | about 01:00 UTC, validators add the early half (15 cents per dollar) to that day's weights. The chain pays your hotkey during those 24 hours, a little each tempo (about every 72 minutes) |
+| 30 | the payment clears. The other half is paid the same way |
 
-For a crypto payment, read 7 instead of 45.
+A crypto payment cannot be charged back, so all 30 cents are paid on day 1.
 
 Pay arrives as SN47 alpha staked on your hotkey. You can see it with `btcli wallet overview --netuid 47`.
 
 Things that change what you get:
 
-- **A refund before day 45** (or day 7): that payment earns nothing.
-- **A refund after it cleared**: the amount is taken off your later earnings.
-- **A customer who pays more than $500 in a calendar month**: only $500 counts.
-- **A busy day**: if all partners together are owed more than 600 alpha, everyone is scaled down by the same factor.
-- **Your hotkey is not registered on the day a payment clears**: that payment earns nothing, and it is not paid later. Keep your hotkey registered.
+- **A refund**: refunded money earns nothing. If you were already paid for it (the early half, or a refund after day 30), the amount is taken off your later earnings.
+- **Your hotkey is not registered on a day a payment pays**: that part earns nothing, and it is not paid later. Keep your hotkey registered.
+- **Fine print**: the full terms, including the limits on a single customer and on a single day, are in [incentive.md](incentive.md#fine-print).
 - **The alpha price**: dollars are turned into alpha at the 7-day average price. If the price falls after you are paid, your alpha is worth less.
 
 ## Check your own numbers

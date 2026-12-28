@@ -3,8 +3,10 @@ from fusesn.config import Config
 
 def test_defaults_match_the_published_rules():
     c = Config()
-    assert (c.RATE, c.MONTHS, c.WINDOW_DAYS, c.HOLD_CARD_DAYS, c.HOLD_CRYPTO_DAYS) == (0.30, 12, 365, 45, 7)
-    assert (c.CUSTOMER_CAP_USD, c.POT_ALPHA_PER_DAY, c.MINER_SLOT_ALPHA_DAY) == (500.0, 600.0, 2376.0)
+    assert (c.RATE, c.CARD_EARLY_RATE, c.HOLD_EARLY_DAYS, c.HOLD_CARD_DAYS, c.HOLD_CRYPTO_DAYS) == (0.30, 0.15, 1, 30, 1)
+    assert (c.CUSTOMER_CAP_USD, c.MINER_SLOT_ALPHA_DAY) == (500.0, 2376.0)
+    assert not hasattr(c, "POT_ALPHA_PER_DAY") and not hasattr(c, "WINDOW_DAYS")      # no daily pot, no time limit
+    assert "CARD_EARLY_RATE" in c.pay_rules()
     assert c.SHADOW is True and c.NETUID == 47 and c.API == "https://usefuse.io"
     assert c.MINER_SLOT_ALPHA_DAY == 7200 * 0.33
 

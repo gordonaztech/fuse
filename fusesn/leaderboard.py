@@ -10,11 +10,11 @@ def build(rec: dict, uid_of: dict[str, int], cfg: Config, alerts: list[dict] | N
     for code, ln in res["codes"].items():
         hk = ln.get("hotkey") or ""
         row = by_hotkey.setdefault(hk, {"hotkey": hk, "uid": uid_of.get(hk), "codes": [], "sales": 0, "counted_usd": 0.0,
-                                        "gross_usd": 0.0, "deducted_usd": 0.0, "carry_in_usd": 0.0, "owed_usd": 0.0,
+                                        "early_sales": 0, "early_usd": 0.0, "gross_usd": 0.0, "early_paid_usd": 0.0, "deducted_usd": 0.0, "carry_in_usd": 0.0, "owed_usd": 0.0,
                                         "carry_out_usd": 0.0, "alpha": 0.0})
         row["codes"].append(code)
-        for k in ("sales", "counted_usd", "gross_usd", "deducted_usd", "carry_in_usd", "owed_usd", "carry_out_usd", "alpha"):
-            row[k] = round(row[k] + ln[k], 6)
+        for k in ("sales", "counted_usd", "early_sales", "early_usd", "gross_usd", "early_paid_usd", "deducted_usd", "carry_in_usd", "owed_usd", "carry_out_usd", "alpha"):
+            row[k] = round(row[k] + ln.get(k, 0), 6)
     rows = sorted(by_hotkey.values(), key=lambda r: (-r["alpha"], -r["owed_usd"], r["hotkey"]))
     for r in rows:
         r["weight"] = round(r["alpha"] / cfg.MINER_SLOT_ALPHA_DAY, 8)
@@ -35,7 +35,8 @@ def markdown(b: dict) -> str:
         out += ["**Shadow mode.** These are the amounts partners would earn. Nothing is paid; all weight goes to UID 0.", ""]
     out += [f"- Alpha price (7-day average): ${b['price_usd']:.6f}",
             f"- Sales that cleared and counted: {t['sales']} (${t['counted_usd']:.2f})",
-            f"- Owed to partners: ${t['owed_usd']:.2f} = {t['alpha']:.4f} alpha" + (f" after scaling by {b['scale']:.4f} (pot {t['pot_alpha']:g})" if b["scale"] < 1 else ""),
+            f"- Card sales paid their early share: {t.get('early_sales', 0)} (${t.get('early_usd', 0):.2f})",
+            f"- Owed to partners: ${t['owed_usd']:.2f} = {t['alpha']:.4f} alpha" + (f" after scaling by {b['scale']:.4f} (more was owed than the miner emission)" if b["scale"] < 1 else ""),
             f"- {'Would be burned' if b['shadow'] else 'Burned'}: {t['burned_alpha']:.4f} of {b['rules']['MINER_SLOT_ALPHA_DAY']:g} alpha",
             f"- Cleared sales that earned nothing: {t['unpaid_sales']} (${t['unpaid_usd']:.2f})", ""]
     if b["alerts"]:

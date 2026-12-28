@@ -1,6 +1,6 @@
 """All tunable numbers in one place. Every value can be overridden with an env var named FUSE_<NAME>.
 
-Example: FUSE_SHADOW=0, FUSE_API=https://usefuse.io, FUSE_POT_ALPHA_PER_DAY=600.
+Example: FUSE_SHADOW=0, FUSE_API=https://usefuse.io, FUSE_HOLD_CARD_DAYS=30.
 All validators must run the same values, or their weights will differ.
 """
 from __future__ import annotations
@@ -37,13 +37,12 @@ class Config:
 
     # pay rules
     RATE: float = 0.30                    # dollars owed (paid in alpha) per net cleared dollar
-    MONTHS: int = 12                      # a customer earns for the partner for this long after the first payment
-    WINDOW_DAYS: int = 365                # MONTHS in days: only payments within this many days of the first one count
-    HOLD_CARD_DAYS: int = 45              # a card payment clears on payment day + 45
-    HOLD_CRYPTO_DAYS: int = 7             # a crypto payment clears on payment day + 7
+    CARD_EARLY_RATE: float = 0.15         # the part of RATE paid early on a card payment; the rest is paid when it clears
+    HOLD_EARLY_DAYS: int = 1              # the early share of a card payment is paid on payment day + 1
+    HOLD_CARD_DAYS: int = 30              # a card payment clears on payment day + 30
+    HOLD_CRYPTO_DAYS: int = 1             # a crypto payment cannot be charged back: it clears on payment day + 1
     CUSTOMER_CAP_USD: float = 500.0       # one customer counts for at most this much per calendar month (UTC)
-    POT_ALPHA_PER_DAY: float = 600.0      # ceiling on what all partners together are paid per day
-    MINER_SLOT_ALPHA_DAY: float = 2376.0  # 33% of 7,200 alpha a day; weight = alpha owed / this
+    MINER_SLOT_ALPHA_DAY: float = 2376.0  # the miner emission: 33% of 7,200 alpha a day. weight = alpha owed / this
 
     # price: owed dollars become alpha at the average alpha price in dollars over PRICE_DAYS full UTC days
     PRICE_DAYS: int = 7
@@ -57,7 +56,7 @@ class Config:
 
     # timing
     SETTLE_HOURS: float = 1.0             # a pay day is computed this long after 00:00 UTC, so yesterday's feed is complete
-    RECHECK_DAYS: int = 50                # past ledger days re-read each day to catch a changed hash
+    RECHECK_DAYS: int = 35                # past ledger days re-read each day to catch a changed hash
     WEIGHTS_INTERVAL_BLOCKS: int = 360    # one tempo
     WEIGHTS_RETRY_BLOCKS: int = 25
     LOOP_S: float = 300.0
@@ -71,8 +70,8 @@ class Config:
 
     def pay_rules(self) -> dict:
         """The values that decide pay. Saved with each day so a replay uses the rules of that day."""
-        keys = ("RATE", "WINDOW_DAYS", "HOLD_CARD_DAYS", "HOLD_CRYPTO_DAYS", "CUSTOMER_CAP_USD",
-                "POT_ALPHA_PER_DAY", "MINER_SLOT_ALPHA_DAY", "PRICE_DAYS", "SIGN_MESSAGE")
+        keys = ("RATE", "CARD_EARLY_RATE", "HOLD_EARLY_DAYS", "HOLD_CARD_DAYS", "HOLD_CRYPTO_DAYS", "CUSTOMER_CAP_USD",
+                "MINER_SLOT_ALPHA_DAY", "PRICE_DAYS", "SIGN_MESSAGE")
         d = asdict(self)
         return {k: d[k] for k in keys}
 

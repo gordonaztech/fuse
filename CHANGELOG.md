@@ -2,6 +2,18 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. A change to a pay rule is always listed here, with the env var that carries it.
 
+## 0.2.0 (Dec 28 2026, pay from day one, shadow mode)
+
+Pay rules changed before anything went live. **Still not live on chain.** A validator moving from 0.1.0 must start with an empty state directory: days saved by 0.1.0 do not replay under these rules.
+
+- **No time limit.** A customer earns for the partner for as long as the customer keeps paying. `FUSE_WINDOW_DAYS` is gone.
+- **Crypto clears the next day.** `FUSE_HOLD_CRYPTO_DAYS` 7 → 1.
+- **Cards pay half early.** 15 cents per dollar on payment day + 1 (`FUSE_CARD_EARLY_RATE`, `FUSE_HOLD_EARLY_DAYS`), the other 15 when the payment clears.
+- **Cards clear after 30 days**, not 45 (`FUSE_HOLD_CARD_DAYS`).
+- **Refund after the early share.** On the clearing day the partner is owed 30 cents per dollar that was not refunded, less the early share already paid. If that is below zero it is carried as a negative balance.
+- **No daily pot.** Pay follows sales. `FUSE_POT_ALPHA_PER_DAY` is gone. Partners are scaled down only if they are owed more than the whole miner emission of the day (`FUSE_MINER_SLOT_ALPHA_DAY`).
+- Day files: `credited` now also holds `<payment id>:early` entries; totals have `early_sales`, `early_usd` and `alpha_before_scale` (was `alpha_before_pot`); `pot_alpha` is gone.
+
 ## 0.1.0 (Dec 28 2026, Links, shadow mode)
 
 First version of the Fuse incentive mechanism for SN47. **Not live on chain.** Shadow mode is the default: the validator computes and publishes what each partner would earn and sends 100% of weight to UID 0.

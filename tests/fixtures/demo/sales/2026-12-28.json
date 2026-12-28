@@ -10,10 +10,10 @@
    "kind": "card",
    "what": "plus",
    "at": 1798459200000,
-   "first": 1794484800000,
+   "first": 1795780800000,
    "refund_of": "0000000000000008"
   }
  ],
- "hash": "2f084fbbd888f12bb61aa850eb696a78e025e90d18ffa8f68e7967ad964b750c",
+ "hash": "f826d621732493cdffc3d5720e67ad890df11250d6b40fa15d5b4b463c6bd036",
  "hashed": "sha256 of one line per row: id|customer|code|cents|kind|what|at|first|refund_of, joined by newlines"
 }

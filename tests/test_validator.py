@@ -48,13 +48,14 @@ def test_demo_day_by_day(tmp_path, keys):
     assert d27["hotkeys"] == {keys["Alice"]: 6.0}                               # $9 x 0.30 / $0.45
 
     d28 = v.load_day("2026-12-28")["result"]
-    assert d28["hotkeys"][keys["Alice"]] == pytest.approx(19 * 0.3 / 0.45, abs=1e-5)
-    assert d28["hotkeys"][keys["Bob"]] == pytest.approx((500 + 50) * 0.3 / 0.45, abs=1e-5)   # $600 capped at $500, plus crypto
+    assert d28["hotkeys"][keys["Alice"]] == pytest.approx((19 * 0.3 + 20 * 0.15) / 0.45, abs=1e-5)   # plus an early share
+    assert d28["hotkeys"][keys["Bob"]] == pytest.approx((500 + 19 + 50) * 0.3 / 0.45, abs=1e-5)   # $600 capped at $500, plus crypto
+    assert d28["credited"]["000000000000000a:early"]["usd"] == 3.0
     why = {u["id"][-1]: u["why"] for u in d28["unpaid"]}
     assert why["2"] == "refunded before clearing"
     assert "not registered" in why["4"]                                         # Charlie signed but is not on the subnet
     assert "valid signature" in why["5"]                                        # Dave's entry was signed by another key
-    assert "365 days" in why["6"]
+    assert set(why) == {"2", "4", "5"}                                          # a customer of over a year still counts
 
     uids, vals = chain.set_calls[-1]
     assert uids == [0, 1, 2] and sum(vals) == 65535
@@ -82,7 +83,7 @@ def test_shadow_mode_burns_everything_and_writes_the_leaderboard(tmp_path, keys)
     assert board["shadow"] is True and board["day"] == "2026-12-28"
     assert [p["hotkey"] for p in board["partners"]] == [keys["Bob"], keys["Alice"]]
     assert board["partners"][0]["codes"] == ["BBBB3333", "BBBB4444"] and board["partners"][0]["uid"] == 2
-    assert board["partners"][0]["weight"] == pytest.approx(550 * 0.3 / 0.45 / 2376, abs=1e-6)
+    assert board["partners"][0]["weight"] == pytest.approx(569 * 0.3 / 0.45 / 2376, abs=1e-6)
     md = open(tmp_path / "state" / "public" / "leaderboard.md").read()
     assert "Shadow mode" in md and keys["Bob"] in md
 
@@ -123,7 +124,7 @@ def test_changed_ledger_hash_is_flagged_loudly(tmp_path, keys):
     assert v.alerts() == []
     saved = v.load_day("2026-12-28")["result"]
 
-    path = feeds_dir / "sales" / "2026-11-13.json"            # Fuse rewrites a day that was already read
+    path = feeds_dir / "sales" / "2026-11-28.json"            # Fuse rewrites a day that was already read
     d = json.load(open(path))
     d["rows"][0]["usd"] = 1900.0
     d["hash"] = rows_hash([parse_row(r) for r in d["rows"]])
@@ -132,17 +133,17 @@ def test_changed_ledger_hash_is_flagged_loudly(tmp_path, keys):
     clock.set("2026-12-29")
     v.step()
     texts = [a["text"] for a in v.alerts()]
-    assert any(t.startswith("LEDGER CHANGED 2026-11-13") for t in texts)
+    assert any(t.startswith("LEDGER CHANGED 2026-11-28") for t in texts)
     board = json.load(open(tmp_path / "state" / "public" / "leaderboard.json"))
-    assert any("LEDGER CHANGED 2026-11-13" in a["text"] for a in board["alerts"])
-    assert "LEDGER CHANGED 2026-11-13" in open(tmp_path / "state" / "public" / "leaderboard.md").read()
+    assert any("LEDGER CHANGED 2026-11-28" in a["text"] for a in board["alerts"])
+    assert "LEDGER CHANGED 2026-11-28" in open(tmp_path / "state" / "public" / "leaderboard.md").read()
     assert v.replay("2026-12-28")[2] and v.load_day("2026-12-28")["result"] == saved    # the first copy still rules
 
 
 def test_feed_hash_mismatch_stops_the_day_and_burns(tmp_path, keys):
     feeds_dir = tmp_path / "feeds"
     shutil.copytree(DEMO, feeds_dir)
-    path = feeds_dir / "sales" / "2026-11-13.json"
+    path = feeds_dir / "sales" / "2026-11-28.json"
     d = json.load(open(path))
     d["rows"][0]["usd"] = 1900.0                               # rows edited, hash left alone
     json.dump(d, open(path, "w"))
@@ -202,6 +203,6 @@ def test_cli_day_replay_on_fixtures(tmp_path, capsys):
     args = ["--fixtures", DEMO, "--metagraph", os.path.join(DEMO, "metagraph.json"), "--price", "0.45", "--state-dir", str(tmp_path / "s")]
     assert main(["--day", "2026-12-28", *args]) == 0
     out = capsys.readouterr().out
-    assert "is not saved" in out and "366.6667" in out and "uid    0  1.00000000" in out
+    assert "is not saved" in out and "379.3333" in out and "uid    0  1.00000000" in out
     assert not os.listdir(tmp_path / "s" / "days")            # a replay saves no result
     assert FileChain(os.path.join(DEMO, "metagraph.json")).snapshot().block > 0

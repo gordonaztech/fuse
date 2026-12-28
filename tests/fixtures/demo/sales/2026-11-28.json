@@ -1,6 +1,6 @@
 {
  "v": 1,
- "day": "2026-11-13",
+ "day": "2026-11-28",
  "rows": [
   {
    "id": "0000000000000001",
@@ -9,8 +9,8 @@
    "usd": 19.0,
    "kind": "card",
    "what": "pro",
-   "at": 1794571200000,
-   "first": 1794571200000,
+   "at": 1795867200000,
+   "first": 1795867200000,
    "refund_of": ""
   },
   {
@@ -20,8 +20,8 @@
    "usd": 9.0,
    "kind": "card",
    "what": "plus",
-   "at": 1794571200000,
-   "first": 1794571200000,
+   "at": 1795867200000,
+   "first": 1795867200000,
    "refund_of": ""
   },
   {
@@ -31,8 +31,8 @@
    "usd": 600.0,
    "kind": "card",
    "what": "credits",
-   "at": 1794571200000,
-   "first": 1794571200000,
+   "at": 1795867200000,
+   "first": 1795867200000,
    "refund_of": ""
   },
   {
@@ -42,8 +42,8 @@
    "usd": 9.0,
    "kind": "card",
    "what": "plus",
-   "at": 1794571200000,
-   "first": 1794571200000,
+   "at": 1795867200000,
+   "first": 1795867200000,
    "refund_of": ""
   },
   {
@@ -53,8 +53,8 @@
    "usd": 9.0,
    "kind": "card",
    "what": "plus",
-   "at": 1794571200000,
-   "first": 1794571200000,
+   "at": 1795867200000,
+   "first": 1795867200000,
    "refund_of": ""
   },
   {
@@ -64,11 +64,11 @@
    "usd": 19.0,
    "kind": "card",
    "what": "pro",
-   "at": 1794571200000,
+   "at": 1795867200000,
    "first": 1759320000000,
    "refund_of": ""
   }
  ],
- "hash": "191b32127c503638406ffe21214c9370a1cba20fc422c8c9f3756765de8faaaf",
+ "hash": "dee21a298e3d01e253abbb7b792612376f5b748e937aa14b442a56b0a8f50903",
  "hashed": "sha256 of one line per row: id|customer|code|cents|kind|what|at|first|refund_of, joined by newlines"
 }

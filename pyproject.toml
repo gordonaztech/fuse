@@ -1,6 +1,6 @@
 [project]
 name = "fusesn"
-version = "0.1.0"
+version = "0.2.0"
 description = "Fuse on Bittensor subnet 47: partners bring paying customers and are paid per cleared dollar"
 requires-python = ">=3.10"
 # bittensor-wallet is only used to check partner signatures (sr25519). The chain is reached through btcli,
