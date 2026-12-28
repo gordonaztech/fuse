@@ -8,7 +8,8 @@ Pay day T uses only ledger rows dated before T, so every input is complete when 
   2. Refunds of that payment dated before T come off it. Nothing left = nothing earned.
   3. One customer counts for at most CUSTOMER_CAP_USD per calendar month.
   4. Its code must belong to a partner whose signature verifies and whose hotkey is registered. If not: burned.
-  5. On the day a payment clears the partner is owed RATE x the counted dollars, less the early share already paid
+  5. On the day a payment clears the partner is owed RATE x the counted dollars (HOLD_RATE if the partner still
+     holds the alpha they earned: the validator passes the list of holders), less the early share already paid
      for it. If refunds made the early share too much, the difference is owed back.
   6. Refunds that arrive after clearing (those dated T-1) and any negative balance from earlier days come off.
   7. Dollars become alpha at the 7-day average alpha price.
@@ -58,7 +59,8 @@ def _r(x: float, n: int = 6) -> float:
 
 
 def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: set[str], price_usd: float,
-              carry_in: dict[str, float], credited_before: dict[str, dict], cfg: Config, shadow: bool = True) -> DayResult:
+              carry_in: dict[str, float], credited_before: dict[str, dict], cfg: Config, shadow: bool = True,
+              holders: set[str] | None = None) -> DayResult:
     """Compute pay day `day`.
 
     rows            every ledger row dated before `day` (later rows are ignored)
@@ -66,7 +68,8 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
     registered      hotkeys registered on the subnet
     price_usd       the 7-day average alpha price in dollars
     carry_in        code -> negative dollar balance from the previous pay day
-    credited_before payment id -> {"code", "cents", "scale"} for payments credited on earlier pay days, and
+    holders         hotkeys paid at HOLD_RATE today (see Validator.holders). None or empty: everyone gets RATE
+    credited_before payment id -> {"code", "cents", "rate", "scale"} for payments credited on earlier pay days, and
                     payment id + ":early" -> {"code", "cents", "usd", "scale"} for early shares already paid
     """
     if price_usd <= 0:
@@ -74,6 +77,10 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
     res = DayResult(day=day, shadow=shadow, price_usd=price_usd)
     prev = add_days(day, -1)
     cap_cents = round(cfg.CUSTOMER_CAP_USD * 100)
+    holders = set(holders or ()) if cfg.HOLD_RATE > cfg.RATE else set()
+
+    def rate_of(hotkey: str) -> float:
+        return cfg.HOLD_RATE if hotkey in holders else cfg.RATE
 
     rows = sorted((r for r in rows if r.day < day), key=lambda r: (r.at, r.id))
     payments: dict[str, Row] = {}
@@ -113,13 +120,14 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
 
     # 1-5: sales clearing today, and card sales getting their early share today
     gross_cents: dict[str, int] = defaultdict(int)       # code -> counted cents clearing today
+    gross_usd: dict[str, float] = defaultdict(float)     # code -> dollars owed for those, at the partner's rate today
     early_cents: dict[str, int] = defaultdict(int)       # code -> counted cents getting the early share today
     early_paid: dict[str, float] = defaultdict(float)    # code -> early shares paid before, for sales clearing today
     lines: dict[str, dict] = {}
 
     def line(code: str) -> dict:
         if code not in lines:
-            lines[code] = {"hotkey": partners.get(code, ""), "sales": 0, "counted_usd": 0.0, "early_sales": 0, "early_usd": 0.0,
+            lines[code] = {"hotkey": partners.get(code, ""), "rate": rate_of(partners.get(code, "")), "sales": 0, "counted_usd": 0.0, "early_sales": 0, "early_usd": 0.0,
                            "gross_usd": 0.0, "early_paid_usd": 0.0, "deducted_usd": 0.0, "carry_in_usd": 0.0, "owed_usd": 0.0, "carry_out_usd": 0.0, "alpha": 0.0}
         return lines[code]
 
@@ -167,10 +175,11 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
                 line(e["code"])
             continue
         gross_cents[p.code] += counted
+        gross_usd[p.code] += rate_of(hotkey) * counted / 100
         early_paid[p.code] += paid_early
         ln = line(p.code)
         ln["sales"] += 1
-        res.credited[p.id] = {"code": p.code, "cents": counted}
+        res.credited[p.id] = {"code": p.code, "cents": counted, "rate": rate_of(hotkey)}
         if counted < net:
             res.notes.append(f"payment {p.id}: ${counted / 100:.2f} of ${net / 100:.2f} counted (customer monthly cap)")
 
@@ -190,13 +199,13 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
             earlier = sum(-x.cents for x in rs if x.day >= cd and (x.at, x.id) < (r.at, r.id))
             take = min(-r.cents, max(0, int(c["cents"]) - earlier))
             if take > 0:
-                deducted[c["code"]] += cfg.RATE * take / 100 * float(c.get("scale", 1.0))
+                deducted[c["code"]] += float(c.get("rate", cfg.RATE)) * take / 100 * float(c.get("scale", 1.0))
 
     # balances per code
     owed: dict[str, float] = {}
     for code in sorted(set(gross_cents) | set(early_cents) | set(early_paid) | set(deducted) | set(carry_in)):
         ln = line(code)
-        gross = cfg.RATE * gross_cents.get(code, 0) / 100 + cfg.CARD_EARLY_RATE * early_cents.get(code, 0) / 100
+        gross = gross_usd.get(code, 0.0) + cfg.CARD_EARLY_RATE * early_cents.get(code, 0) / 100
         net = gross - early_paid.get(code, 0.0) + min(0.0, carry_in.get(code, 0.0)) - deducted.get(code, 0.0)
         ln.update(counted_usd=_r(gross_cents.get(code, 0) / 100), early_usd=_r(early_cents.get(code, 0) / 100),
                   gross_usd=_r(gross), early_paid_usd=_r(early_paid.get(code, 0.0)), deducted_usd=_r(deducted.get(code, 0.0)),
@@ -221,6 +230,7 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
     paid = sum(res.hotkeys.values())
     res.totals = {"sales": sum(ln["sales"] for ln in lines.values()), "counted_usd": _r(sum(gross_cents.values()) / 100),
                   "early_sales": sum(ln["early_sales"] for ln in lines.values()), "early_usd": _r(sum(early_cents.values()) / 100),
+                  "holders_paid": sum(1 for hk in res.hotkeys if hk in holders),
                   "owed_usd": _r(sum(owed.values())), "alpha_before_scale": _r(total_alpha), "alpha": _r(paid),
                   "burned_alpha": _r(cfg.MINER_SLOT_ALPHA_DAY - paid),
                   "unpaid_sales": len(res.unpaid), "unpaid_usd": _r(sum(u["usd"] for u in res.unpaid), 2)}

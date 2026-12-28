@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Miners | share a personal link. They run no server |
-| Pay | 30 cents of alpha for every dollar a customer pays, for as long as that customer keeps paying |
+| Pay | 30 cents of alpha for every dollar a customer pays (40 cents if you hold the alpha you earn), for as long as that customer keeps paying |
 | Validators | read two public Fuse feeds, recompute pay with a public formula, set weights |
 | Not earned | burned through UID 0 |
 
@@ -26,6 +26,7 @@ The full steps are in [docs/miner.md](docs/miner.md).
 | Rule | Value |
 |---|---|
 | Rate | $0.30 owed per $1 a customer pays, paid in alpha |
+| Holding rate | $0.40 per $1 for a partner who keeps at least 90% of the alpha earned in the last 30 days staked on the hotkey |
 | How long | every payment, for as long as the customer keeps paying |
 | Crypto payment | all 30 cents the next day |
 | Card payment | 15 cents the next day, 15 cents when it clears after 30 days |

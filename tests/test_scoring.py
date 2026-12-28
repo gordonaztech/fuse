@@ -223,3 +223,35 @@ def test_same_inputs_same_answer_in_any_row_order(cfg):
     a = run("2026-12-28", rows, cfg).to_json()
     assert a == run("2026-12-28", list(reversed(rows)), cfg).to_json()
     assert a == run("2026-12-28", rows + [pay(99, 50, "2026-12-28")], cfg).to_json()     # later rows change nothing
+
+
+# ---- holding rate ----
+def hrun(day, rows, cfg, holders, **kw):
+    return score_day(day, rows, PARTNERS, REG, 0.5, kw.get("carry") or {}, kw.get("credited") or {}, cfg, shadow=False, holders=holders)
+
+
+def test_a_holder_is_paid_40_cents_and_others_30(cfg):
+    rows = [pay(1, 10, "2026-12-27", kind="crypto"), pay(2, 10, "2026-12-27", kind="crypto", code="BBBB3333")]
+    r = hrun("2026-12-28", rows, cfg, {A})
+    assert r.codes["AAAA2222"]["owed_usd"] == 4.0 and r.codes["BBBB3333"]["owed_usd"] == 3.0
+    assert r.codes["AAAA2222"]["rate"] == 0.4 and r.credited["p1"]["rate"] == 0.4 and r.totals["holders_paid"] == 1
+
+
+def test_holding_rate_on_a_card_comes_when_it_clears(cfg):
+    rows = [pay(1, 10, "2026-12-27")]
+    d28 = hrun("2026-12-28", rows, cfg, {A})
+    assert d28.codes["AAAA2222"]["owed_usd"] == 1.5                                    # the early share is 15 cents for all
+    d26 = hrun("2027-01-26", rows, cfg, {A}, credited=d28.credited)
+    assert d26.codes["AAAA2222"]["owed_usd"] == 2.5                                    # 40 cents in all
+    assert hrun("2027-01-26", rows, cfg, set(), credited=d28.credited).codes["AAAA2222"]["owed_usd"] == 1.5   # sold: 30 in all
+
+
+def test_refund_after_clearing_takes_back_the_rate_that_was_paid(cfg):
+    rows = [pay(1, 10, "2026-12-27", kind="crypto"), refund(1, 1, 10, "2026-12-30")]
+    d28 = hrun("2026-12-28", rows, cfg, {A})
+    assert hrun("2026-12-31", rows, cfg, set(), credited=d28.credited).carry == {"AAAA2222": -4.0}
+
+
+def test_holding_rate_can_be_switched_off(cfg):
+    cfg.HOLD_RATE = 0.0
+    assert hrun("2026-12-28", [pay(1, 10, "2026-12-27", kind="crypto")], cfg, {A}).codes["AAAA2222"]["owed_usd"] == 3.0

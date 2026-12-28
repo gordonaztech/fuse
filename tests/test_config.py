@@ -4,6 +4,7 @@ from fusesn.config import Config
 def test_defaults_match_the_published_rules():
     c = Config()
     assert (c.RATE, c.CARD_EARLY_RATE, c.HOLD_EARLY_DAYS, c.HOLD_CARD_DAYS, c.HOLD_CRYPTO_DAYS) == (0.30, 0.15, 1, 30, 1)
+    assert (c.HOLD_RATE, c.HOLD_KEEP, c.HOLD_DAYS) == (0.40, 0.90, 30)
     assert (c.CUSTOMER_CAP_USD, c.MINER_SLOT_ALPHA_DAY) == (500.0, 2376.0)
     assert not hasattr(c, "POT_ALPHA_PER_DAY") and not hasattr(c, "WINDOW_DAYS")      # no daily pot, no time limit
     assert "CARD_EARLY_RATE" in c.pay_rules()

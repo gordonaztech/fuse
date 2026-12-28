@@ -13,6 +13,7 @@ def build(rec: dict, uid_of: dict[str, int], cfg: Config, alerts: list[dict] | N
                                         "early_sales": 0, "early_usd": 0.0, "gross_usd": 0.0, "early_paid_usd": 0.0, "deducted_usd": 0.0, "carry_in_usd": 0.0, "owed_usd": 0.0,
                                         "carry_out_usd": 0.0, "alpha": 0.0})
         row["codes"].append(code)
+        row["rate"] = max(row.get("rate", 0.0), ln.get("rate", cfg.RATE))
         for k in ("sales", "counted_usd", "early_sales", "early_usd", "gross_usd", "early_paid_usd", "deducted_usd", "carry_in_usd", "owed_usd", "carry_out_usd", "alpha"):
             row[k] = round(row[k] + ln.get(k, 0), 6)
     rows = sorted(by_hotkey.values(), key=lambda r: (-r["alpha"], -r["owed_usd"], r["hotkey"]))
@@ -36,20 +37,21 @@ def markdown(b: dict) -> str:
     out += [f"- Alpha price (7-day average): ${b['price_usd']:.6f}",
             f"- Sales that cleared and counted: {t['sales']} (${t['counted_usd']:.2f})",
             f"- Card sales paid their early share: {t.get('early_sales', 0)} (${t.get('early_usd', 0):.2f})",
+            f"- Partners paid at the holding rate: {t.get('holders_paid', 0)}",
             f"- Owed to partners: ${t['owed_usd']:.2f} = {t['alpha']:.4f} alpha" + (f" after scaling by {b['scale']:.4f} (more was owed than the miner emission)" if b["scale"] < 1 else ""),
             f"- {'Would be burned' if b['shadow'] else 'Burned'}: {t['burned_alpha']:.4f} of {b['rules']['MINER_SLOT_ALPHA_DAY']:g} alpha",
             f"- Cleared sales that earned nothing: {t['unpaid_sales']} (${t['unpaid_usd']:.2f})", ""]
     if b["alerts"]:
         out += ["## Alerts", ""] + [f"- **{a['text']}**" for a in b["alerts"]] + [""]
-    out += ["| # | Hotkey | UID | Codes | Sales | Counted $ | Owed $ | Deducted $ | Carried $ | Alpha | Weight |",
-            "|---|---|---|---|---|---|---|---|---|---|---|"]
+    out += ["| # | Hotkey | UID | Codes | Sales | Counted $ | Rate | Owed $ | Deducted $ | Carried $ | Alpha | Weight |",
+            "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for i, r in enumerate(b["partners"], 1):
         hk = r["hotkey"] or "(no valid partner)"
         out.append(f"| {i} | {hk} | {'' if r['uid'] is None else r['uid']} | {' '.join(r['codes'])} | {r['sales']} | "
-                   f"{r['counted_usd']:.2f} | {r['owed_usd']:.2f} | {r['deducted_usd']:.2f} | {r['carry_out_usd']:.2f} | "
+                   f"{r['counted_usd']:.2f} | {r.get('rate', 0):.2f} | {r['owed_usd']:.2f} | {r['deducted_usd']:.2f} | {r['carry_out_usd']:.2f} | "
                    f"{r['alpha']:.4f} | {r['weight']:.6f} |")
     if not b["partners"]:
-        out.append("| | no partner earned today | | | | | | | | | |")
+        out.append("| | no partner earned today | | | | | | | | | | |")
     if b["notes"]:
         out += ["", "## Notes", ""] + [f"- {n}" for n in b["notes"]]
     return "\n".join(out) + "\n"

@@ -10,13 +10,17 @@ A partner brings a customer to Fuse. The customer pays Fuse. The partner is owed
 
 Pay follows sales. There is no fixed daily pot: on a day with more sales more alpha is paid and less is burned, and on a day with fewer sales more is burned.
 
-A partner can never get more than 30 cents per dollar. So buying your own plan through your own link always loses money.
+**Holding rate.** A partner who keeps the alpha they earn is owed **40 cents for each dollar** instead of 30.
+
+A partner can never get more than 40 cents per dollar. So buying your own plan through your own link always loses money.
 
 ## The rules
 
 | Name in the code | Default | Meaning |
 |---|---|---|
 | `RATE` | 0.30 | dollars owed per dollar paid |
+| `HOLD_RATE` | 0.40 | dollars owed per dollar paid to a partner who is holding |
+| `HOLD_KEEP` / `HOLD_DAYS` | 0.90 / 30 | holding = the alpha staked on the hotkey is at least 90% of what it earned in the last 30 pay days |
 | `HOLD_CRYPTO_DAYS` | 1 | a crypto payment clears on payment day + 1 and pays all 30 cents then |
 | `CARD_EARLY_RATE` | 0.15 | the part of the 30 cents a card payment pays early |
 | `HOLD_EARLY_DAYS` | 1 | the early share is paid on payment day + 1 |
@@ -37,7 +41,7 @@ For pay day **T**, the validator uses only sales rows dated **before T**. So eve
 4. **Check the partner.** The row's code must belong to a partner whose signature is valid and whose hotkey is registered on SN47 today. If not, the sale earns nothing and stays burned.
 5. **Work out dollars owed.**
    - Early share of a card payment: counted dollars × 0.15.
-   - A payment that clears today: counted dollars × 0.30, less the early share already paid for it.
+   - A payment that clears today: counted dollars × 0.30, or × 0.40 if the partner is holding today, less the early share already paid for it.
    - Then subtract refunds that arrived **yesterday** for payments that had already cleared, and any negative balance carried over from earlier days.
 
    If the result is below zero, the partner gets nothing today and the negative balance is carried to tomorrow.
@@ -72,6 +76,17 @@ Alpha price (7-day average): **$0.45**. Pay day: **Dec 28 2026**. This is the sa
 
 **A refund after the early share.** A customer pays $10 by card on Dec 27. On Dec 28 the partner is paid the early $1.50. The customer is refunded on Jan 5. On Jan 26, when the payment would have cleared, the partner is owed $0 less the $1.50 already paid: the balance becomes **−$1.50** and comes off later earnings. With a refund of $4 instead: $6 × 0.30 − $1.50 = **$0.30** owed.
 
+## The holding rate
+
+Each pay day the validator reads the alpha staked on every hotkey from the chain. It adds up the alpha the hotkey was paid on the pay days of the last 30 days. If the stake is at least 90% of that sum, the partner is **holding** and payments that clear today earn 40 cents per dollar.
+
+- A new partner has earned nothing yet, so they start at 40 cents.
+- Sell or move more than 10% of the last 30 days of earnings off the hotkey and the rate is 30 cents, from the next pay day until the stake is back above the line.
+- The early share of a card payment is 15 cents for everyone. A holder gets the other 25 cents when it clears.
+- Alpha that other people stake on the hotkey counts as stake. Alpha moved to another hotkey does not.
+- The list of holders used for a day is saved in that day's file (`inputs.holders`), so anyone can check it against the chain.
+- The sample data has no stakes, so the worked example above is at 30 cents.
+
 ## Fine print
 
 - **One customer counts for at most $500 per calendar month** (`CUSTOMER_CAP_USD`). The validator adds up what the customer already paid earlier in the same month, less refunds, across all partners and in time order. Only the part that fits under $500 counts. Refunded money does not use up the limit.
@@ -97,6 +112,7 @@ This is an affiliate programme paid in emissions. **The sales data is Fuse's own
 
 | Thing | Can anyone verify it? |
 |---|---|
+| A partner is holding | **Yes.** Stakes are on chain; earnings are in the validator's day files |
 | A hotkey owns a code | **Yes.** The signature is public and checked with the hotkey's public key |
 | The hotkey is registered on SN47 | **Yes.** Read from the chain |
 | The feed was not changed after it was read | **Partly.** Each validator keeps its own copy of every day and flags any later change. There is no on-chain fingerprint yet (see [UPCOMING.md](../UPCOMING.md)) |

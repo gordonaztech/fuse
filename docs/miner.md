@@ -11,6 +11,7 @@ A miner on SN47 is a **partner**: someone who brings paying customers to [Fuse](
 - **30 cents of alpha for every dollar** your customer pays Fuse.
 - For **as long as that customer keeps paying**. There is no time limit.
 - You start earning **the day after** a customer pays. A crypto payment pays all 30 cents the next day. A card payment pays **15 cents the next day** and the other **15 cents after 30 days**, when it clears.
+- **Hold and earn 40 cents.** Keep at least 90% of the alpha you earned in the last 30 days staked on your hotkey and you are paid 40 cents per dollar instead of 30. New partners start at 40.
 - Pay follows sales. There is no fixed daily pot to share.
 - There is no ranking. Five customers earn exactly five customers' worth.
 

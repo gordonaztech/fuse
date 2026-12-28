@@ -37,6 +37,9 @@ class Config:
 
     # pay rules
     RATE: float = 0.30                    # dollars owed (paid in alpha) per net cleared dollar
+    HOLD_RATE: float = 0.40               # the rate for a partner who still holds the alpha they earned (see HOLD_KEEP)
+    HOLD_KEEP: float = 0.90               # holding = alpha staked on the hotkey >= this share of what it earned in HOLD_DAYS
+    HOLD_DAYS: int = 30                   # earnings of this many past pay days are compared with the stake
     CARD_EARLY_RATE: float = 0.15         # the part of RATE paid early on a card payment; the rest is paid when it clears
     HOLD_EARLY_DAYS: int = 1              # the early share of a card payment is paid on payment day + 1
     HOLD_CARD_DAYS: int = 30              # a card payment clears on payment day + 30
@@ -70,7 +73,7 @@ class Config:
 
     def pay_rules(self) -> dict:
         """The values that decide pay. Saved with each day so a replay uses the rules of that day."""
-        keys = ("RATE", "CARD_EARLY_RATE", "HOLD_EARLY_DAYS", "HOLD_CARD_DAYS", "HOLD_CRYPTO_DAYS", "CUSTOMER_CAP_USD",
+        keys = ("RATE", "HOLD_RATE", "HOLD_KEEP", "HOLD_DAYS", "CARD_EARLY_RATE", "HOLD_EARLY_DAYS", "HOLD_CARD_DAYS", "HOLD_CRYPTO_DAYS", "CUSTOMER_CAP_USD",
                 "MINER_SLOT_ALPHA_DAY", "PRICE_DAYS", "SIGN_MESSAGE")
         d = asdict(self)
         return {k: d[k] for k in keys}

@@ -75,6 +75,31 @@ def test_demo_day_by_day(tmp_path, keys):
     assert d30["hotkeys"] == {keys["Alice"]: pytest.approx(3.0 / 0.45, abs=1e-5)} and d30["carry"] == {}
 
 
+def test_holders_are_those_who_kept_90_percent_of_what_they_earned(tmp_path, keys):
+    v, chain, clock = make(tmp_path, keys, shadow=False)
+    chain.alpha_stake = [0, 8.0, 0, 0, 0]                    # Alice kept the 8 alpha of Dec 27 ($9 at 40 cents); Bob has earned nothing yet
+    v.step()
+    assert keys["Bob"] in v.load_day("2026-12-27")["inputs"]["holders"]               # nothing earned yet: a holder
+    d28 = v.load_day("2026-12-28")
+    assert keys["Alice"] in d28["inputs"]["holders"] and keys["Bob"] in d28["inputs"]["holders"]
+    assert d28["result"]["codes"]["BBBB3333"]["owed_usd"] == 200.0                     # $500 at 40 cents
+    earned = {n: v.load_day("2026-12-27")["result"]["hotkeys"].get(keys[n], 0) + d28["result"]["hotkeys"][keys[n]] for n in ("Alice", "Bob")}
+
+    chain.alpha_stake = [0, earned["Alice"] * 0.95, earned["Bob"] * 0.5, 0, 0]         # Alice kept hers, Bob sold half
+    clock.set("2026-12-30")
+    v.step()
+    d30 = v.load_day("2026-12-30")
+    assert keys["Alice"] in d30["inputs"]["holders"] and keys["Bob"] not in d30["inputs"]["holders"]
+    assert d30["result"]["codes"]["AAAA2222"]["rate"] == 0.4
+    assert v.replay("2026-12-30")[2]
+
+
+def test_no_stake_data_means_nobody_gets_the_holding_rate(tmp_path, keys):
+    v, _, _ = make(tmp_path, keys, shadow=False)
+    v.step()
+    assert v.load_day("2026-12-28")["inputs"]["holders"] == []
+
+
 def test_shadow_mode_burns_everything_and_writes_the_leaderboard(tmp_path, keys):
     v, chain, _ = make(tmp_path, keys, shadow=True)
     v.step(force_weights=True)

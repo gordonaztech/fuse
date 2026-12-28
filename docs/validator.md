@@ -126,6 +126,7 @@ Every number in `fusesn/config.py` can be set with a `FUSE_` env var, in the env
 | `FUSE_START_DAY` | empty | first pay day to compute. Empty = the day of the first run |
 | `FUSE_SETTLE_HOURS` | `1` | wait after 00:00 UTC before computing the day |
 | `FUSE_RECHECK_DAYS` | `50` | how many past days are re-read each day |
+| `FUSE_HOLD_RATE`, `FUSE_HOLD_KEEP`, `FUSE_HOLD_DAYS` | `0.40`, `0.90`, `30` | the holding rate |
 | `FUSE_RATE`, `FUSE_CARD_EARLY_RATE`, `FUSE_HOLD_EARLY_DAYS`, `FUSE_HOLD_CARD_DAYS`, `FUSE_HOLD_CRYPTO_DAYS`, `FUSE_CUSTOMER_CAP_USD`, `FUSE_MINER_SLOT_ALPHA_DAY`, `FUSE_PRICE_DAYS` | `0.30`, `0.15`, `1`, `30`, `1`, `500`, `2376`, `7` | the pay rules |
 | `FUSE_ALPHA_USD` | `0` | above 0 fixes the price. Tests only. Never on a live validator |
 | `FUSE_WEIGHTS_INTERVAL_BLOCKS` | `360` | blocks between weights calls |
@@ -154,7 +155,7 @@ python scripts/run_validator.py --day 2026-12-28 --state-dir /tmp/fuse-check
 1. Open `state/ledger/<payment day>.json` and find the row.
 2. Clearing day = payment day + 30 (card) or + 1 (crypto). A card payment also pays an early share on payment day + 1.
 3. Counted dollars = the amount, less refunds dated before that day, limited by the $500 customer cap.
-4. Owed = counted × 0.15 on the early day. On the clearing day: counted × 0.30, less the early share already paid (`credited` in the early day's file, key `<id>:early`).
+4. Owed = counted × 0.15 on the early day. On the clearing day: counted × 0.30 (× 0.40 if the hotkey is in `inputs.holders` of that day), less the early share already paid (`credited` in the early day's file, key `<id>:early`).
 5. Alpha = owed ÷ `price_usd` in `state/days/<clearing day>.json`.
 6. Weight = alpha ÷ 2,376.
 

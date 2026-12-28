@@ -12,7 +12,8 @@ Pay rules changed before anything went live. **Still not live on chain.** A vali
 - **Cards clear after 30 days**, not 45 (`FUSE_HOLD_CARD_DAYS`).
 - **Refund after the early share.** On the clearing day the partner is owed 30 cents per dollar that was not refunded, less the early share already paid. If that is below zero it is carried as a negative balance.
 - **No daily pot.** Pay follows sales. `FUSE_POT_ALPHA_PER_DAY` is gone. Partners are scaled down only if they are owed more than the whole miner emission of the day (`FUSE_MINER_SLOT_ALPHA_DAY`).
-- Day files: `credited` now also holds `<payment id>:early` entries; totals have `early_sales`, `early_usd` and `alpha_before_scale` (was `alpha_before_pot`); `pot_alpha` is gone.
+- **Holding rate.** 40 cents per dollar (`FUSE_HOLD_RATE`) for a partner whose hotkey still has at least 90% (`FUSE_HOLD_KEEP`) of the alpha it earned in the last 30 pay days (`FUSE_HOLD_DAYS`) staked on it. Read from the metagraph (`alpha_stake`).
+- Day files: `inputs.holders`; `credited` entries carry the `rate` paid; `credited` now also holds `<payment id>:early` entries; totals have `early_sales`, `early_usd` and `alpha_before_scale` (was `alpha_before_pot`); `pot_alpha` is gone.
 
 ## 0.1.0 (Dec 28 2026, Links, shadow mode)
 

@@ -96,6 +96,24 @@ class Validator:
                 carry = dict(last["carry"])
         return carry, credited
 
+    def holders(self, day: str, snap, shadow: bool) -> list[str]:
+        """Hotkeys paid at HOLD_RATE on `day`: those whose alpha stake is at least HOLD_KEEP of the alpha they were
+        paid on live pay days in the HOLD_DAYS before `day`. A partner who has earned nothing yet is a holder.
+        Shadow days pay nothing, so they are not counted. No stake data = no holders."""
+        stake = snap.stake_of()
+        if stake is None or self.cfg.HOLD_RATE <= self.cfg.RATE:
+            return []
+        earned: dict[str, float] = {}
+        if not shadow:
+            first = add_days(day, -self.cfg.HOLD_DAYS)
+            for d in self.computed_days():
+                if first <= d < day:
+                    res = self.load_day(d)["result"]
+                    if not res["shadow"]:
+                        for hk, a in res["hotkeys"].items():
+                            earned[hk] = earned.get(hk, 0.0) + float(a)
+        return sorted(hk for hk, s in stake.items() if s + 1e-9 >= self.cfg.HOLD_KEEP * earned.get(hk, 0.0))
+
     def burn_uid(self, snap) -> int | None:
         """UID that receives the burn: the subnet owner's hotkey. None if the chain names an owner hotkey that is
         not registered, because then OWNER_UID could belong to someone else."""
@@ -129,12 +147,13 @@ class Validator:
         registered = sorted(h for u, h in enumerate(snap.hotkeys) if h and u != burn)
         ledger_days = [d for d in self.store.days() if d < day]
         carry_in, credited = self.history(day, self.cfg.SHADOW)
+        holders = [h for h in self.holders(day, snap, self.cfg.SHADOW) if h in set(registered)]
         inputs = {"rules": self.cfg.pay_rules(), "shadow": self.cfg.SHADOW, "price_usd": price_usd, "price": price_detail,
                   "partners": pl.by_code, "partner_rejects": pl.rejected, "partner_notes": pl.notes,
-                  "registered": registered, "block": snap.block, "carry_in": carry_in,
+                  "registered": registered, "holders": holders, "block": snap.block, "carry_in": carry_in,
                   "ledger": {d: self.store.hash(d) for d in ledger_days}}
         res = score_day(day, self.store.rows_for(ledger_days), pl.by_code, set(registered), price_usd, carry_in,
-                        credited, self.cfg, shadow=self.cfg.SHADOW)
+                        credited, self.cfg, shadow=self.cfg.SHADOW, holders=set(holders))
         rec = {"v": 1, "day": day, "version": __version__, "computed_at": int(now), "inputs": inputs, "result": res.to_json()}
         if save:
             _write_json(os.path.join(self.days_dir, day + ".json"), rec)
@@ -158,7 +177,7 @@ class Validator:
                 raise ValueError(f"local ledger copy of {d} has a different hash than when {day} was computed")
         _, credited = self.history(day, bool(inp["shadow"]))
         res = score_day(day, self.store.rows_for(inp["ledger"]), inp["partners"], set(inp["registered"]), inp["price_usd"],
-                        inp["carry_in"], credited, cfg, shadow=bool(inp["shadow"])).to_json()
+                        inp["carry_in"], credited, cfg, shadow=bool(inp["shadow"]), holders=set(inp.get("holders", []))).to_json()
         return rec["result"], res, json.dumps(res, sort_keys=True) == json.dumps(rec["result"], sort_keys=True)
 
     def catch_up(self, snap) -> dict | None:
