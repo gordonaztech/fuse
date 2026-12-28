@@ -1,0 +1,43 @@
+{
+ "v": 1,
+ "netuid": 47,
+ "message": "Fuse partner {code}",
+ "partners": [
+  {
+   "code": "AAAA2222",
+   "hotkey": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+   "sig": "0x44e7c2e46555c29619a9fbdf753d0df0dde0f3696c9b4248040c91809bbd0213d447a59a550b5d19c005d79a384a2b27c3ebd89600efae1b43343daf657d318f",
+   "at": 1793534400000
+  },
+  {
+   "code": "BBBB3333",
+   "hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+   "sig": "0xd0aff41fde23fe1adab622566b6c569b40b6d88a1b0a1c6f5acee1fec0ce362abacb4c8f397d19c9279d2afd52e811ce1f6073eb9df7880f7df162c83b34d886",
+   "at": 1793534400000
+  },
+  {
+   "code": "BBBB4444",
+   "hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
+   "sig": "0xde9ab401c6a3aab274014a8e9302b9c820338846300f0f816346216a07349239323a48db132eae1e898ff6e40824de1c18ac95345f0907a3e262fdd8ee877e86",
+   "at": 1793620800000
+  },
+  {
+   "code": "CCCC5555",
+   "hotkey": "5FLSigC9HGRKVhB9FiEo4Y3koPsNmBmLJbpXg2mp1hXcS59Y",
+   "sig": "0xdaa02e967b0ab5aaddd1cbb38c5b233381f7d91f69661d81ef3417679944402b651f629b04b1a75bf280e8400f790499e954c449e51f64945d3cb68c45134384",
+   "at": 1793534400000
+  },
+  {
+   "code": "DDDD6666",
+   "hotkey": "5DAAnrj7VHTznn2AWBemMuyBwZWs6FNFjdyVXUeYum3PTXFy",
+   "sig": "0x264dc7a5cbd404f8265463f648f18a0d49e06ee9d850f1ccbb13b9a05592bc5a8feed430d104329fe57fb87570e890a648d30f006912fc9177c9b45ef65c5a8b",
+   "at": 1793534400000
+  },
+  {
+   "code": "AAAA2222",
+   "hotkey": "5HGjWAeFDfFCWPsjFQdVV2Msvz2XtMktvgocEZcCj68kUMaw",
+   "sig": "0x248f1bbccb598c9d41f0749e9c90cb6cd0a75c1c76b6fe349396a5f106a67d1ae2c939293b5272f1dfb9306e89c9bbb8da34fd38c5f6806305df39b19dde6e88",
+   "at": 1793880000000
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+from fusesn.config import Config
+
+
+def test_defaults_match_the_published_rules():
+    c = Config()
+    assert (c.RATE, c.MONTHS, c.WINDOW_DAYS, c.HOLD_CARD_DAYS, c.HOLD_CRYPTO_DAYS) == (0.30, 12, 365, 45, 7)
+    assert (c.CUSTOMER_CAP_USD, c.POT_ALPHA_PER_DAY, c.MINER_SLOT_ALPHA_DAY) == (500.0, 600.0, 2376.0)
+    assert c.SHADOW is True and c.NETUID == 47 and c.API == "https://usefuse.io"
+    assert c.MINER_SLOT_ALPHA_DAY == 7200 * 0.33
+
+
+def test_env_overrides(monkeypatch):
+    monkeypatch.setenv("FUSE_SHADOW", "0")
+    monkeypatch.setenv("FUSE_API", "http://localhost:3000")
+    monkeypatch.setenv("FUSE_RATE", "0.15")
+    c = Config()
+    assert c.SHADOW is False and c.API == "http://localhost:3000" and c.RATE == 0.15
+
+
+def test_shadow_stays_on_for_anything_but_a_clear_no(monkeypatch):
+    monkeypatch.setenv("FUSE_SHADOW", "")
+    assert Config().SHADOW is True
+    for word in ("1", "maybe", "live", "O"):
+        monkeypatch.setenv("FUSE_SHADOW", word)
+        assert Config().SHADOW is True
+    monkeypatch.setenv("FUSE_SHADOW", "false")
+    assert Config().SHADOW is False

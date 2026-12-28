@@ -1,0 +1,33 @@
+# Minimum compute for SN47 (Fuse). No GPU. Miners run no server at all.
+version: "0.1.0"
+
+compute_spec:
+  miner:
+    notes: "Nothing to run. A miner is a partner with a registered hotkey and a link. Any computer that can run btcli once, to register and sign, is enough."
+    gpu:
+      required: false
+    network:
+      public_ip: false
+      open_port: null
+
+  validator:
+    cpu:
+      min_cores: 1
+      recommended_cores: 2
+      architecture: "x86_64 or arm64"
+    gpu:
+      required: false
+    memory:
+      min_ram: 1          # GB
+      recommended_ram: 2
+    storage:
+      min_space: 5        # GB; state/ holds one small JSON file per day
+      type: "any"
+    network:
+      public_ip: false
+      min_bandwidth: 5    # Mbps; a few small HTTPS reads a day
+    os:
+      name: "Ubuntu"
+      version: "22.04+"
+    api_keys: []
+    cost_per_day_usd: 0

@@ -1,0 +1,74 @@
+{
+ "v": 1,
+ "day": "2026-11-13",
+ "rows": [
+  {
+   "id": "0000000000000001",
+   "customer": "0000000000000001",
+   "code": "AAAA2222",
+   "usd": 19.0,
+   "kind": "card",
+   "what": "pro",
+   "at": 1794571200000,
+   "first": 1794571200000,
+   "refund_of": ""
+  },
+  {
+   "id": "0000000000000002",
+   "customer": "0000000000000002",
+   "code": "AAAA2222",
+   "usd": 9.0,
+   "kind": "card",
+   "what": "plus",
+   "at": 1794571200000,
+   "first": 1794571200000,
+   "refund_of": ""
+  },
+  {
+   "id": "0000000000000003",
+   "customer": "0000000000000003",
+   "code": "BBBB3333",
+   "usd": 600.0,
+   "kind": "card",
+   "what": "credits",
+   "at": 1794571200000,
+   "first": 1794571200000,
+   "refund_of": ""
+  },
+  {
+   "id": "0000000000000004",
+   "customer": "0000000000000004",
+   "code": "CCCC5555",
+   "usd": 9.0,
+   "kind": "card",
+   "what": "plus",
+   "at": 1794571200000,
+   "first": 1794571200000,
+   "refund_of": ""
+  },
+  {
+   "id": "0000000000000005",
+   "customer": "0000000000000005",
+   "code": "DDDD6666",
+   "usd": 9.0,
+   "kind": "card",
+   "what": "plus",
+   "at": 1794571200000,
+   "first": 1794571200000,
+   "refund_of": ""
+  },
+  {
+   "id": "0000000000000006",
+   "customer": "0000000000000006",
+   "code": "BBBB4444",
+   "usd": 19.0,
+   "kind": "card",
+   "what": "pro",
+   "at": 1794571200000,
+   "first": 1759320000000,
+   "refund_of": ""
+  }
+ ],
+ "hash": "191b32127c503638406ffe21214c9370a1cba20fc422c8c9f3756765de8faaaf",
+ "hashed": "sha256 of one line per row: id|customer|code|cents|kind|what|at|first|refund_of, joined by newlines"
+}

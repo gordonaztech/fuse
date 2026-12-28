@@ -1,0 +1,19 @@
+{
+ "v": 1,
+ "day": "2026-11-20",
+ "rows": [
+  {
+   "id": "0000000000000066",
+   "customer": "0000000000000002",
+   "code": "AAAA2222",
+   "usd": -9.0,
+   "kind": "card",
+   "what": "plus",
+   "at": 1795176000000,
+   "first": 1794571200000,
+   "refund_of": "0000000000000002"
+  }
+ ],
+ "hash": "7d39a545c5f56ac1339089b937aa31abe5c9b77444f2145f003a5a929968abad",
+ "hashed": "sha256 of one line per row: id|customer|code|cents|kind|what|at|first|refund_of, joined by newlines"
+}

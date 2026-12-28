@@ -1,0 +1,129 @@
+# Become a Fuse partner (mining on SN47)
+
+A miner on SN47 is a **partner**: someone who brings paying customers to [Fuse](https://usefuse.io) through a personal link. You are paid in SN47 alpha for the money your customers pay.
+
+**You do not run a server.** No machine to keep online, no GPU, no API keys.
+
+**Status:** shadow mode. You can sign up and share your link today. The public leaderboard shows what you would earn. Real pay starts when a release in [CHANGELOG.md](../CHANGELOG.md) says so.
+
+## What you earn
+
+- **30 cents of alpha for every dollar** your customer pays Fuse.
+- For that customer's **first 12 months** (365 days from their first payment).
+- A card payment counts **45 days** after it is made. A crypto payment counts after **7 days**.
+- There is no ranking. Five customers earn exactly five customers' worth.
+
+The formula and a worked example are in [incentive.md](incentive.md).
+
+## Set up, step by step
+
+### 1. Get a hotkey registered on SN47
+
+You need a Bittensor wallet with a hotkey, and that hotkey must be registered on subnet 47. Registration costs TAO; the prompt shows the price before you confirm.
+
+```bash
+btcli wallet create --wallet-name mywallet --hotkey partner1
+btcli subnets register --netuid 47 --wallet-name mywallet --hotkey partner1 --network finney
+```
+
+Flag names change between btcli versions. Check with `btcli subnets register --help`. Write your seed phrases down offline. Nobody at Fuse will ever ask for them.
+
+### 2. Get your partner code
+
+1. Sign in at [app.usefuse.io](https://app.usefuse.io).
+2. Open **Invite friends**.
+3. Choose **Become a partner**.
+4. You are shown a code. It is 8 characters, letters A-Z and digits 2-9. Example: `AB12CD34`.
+
+### 3. Sign the text with your hotkey
+
+Sign exactly this text, with your own code in place of `<CODE>`:
+
+```
+Fuse partner <CODE>
+```
+
+With btcli:
+
+```bash
+btcli wallet sign --wallet-name mywallet --wallet-hotkey partner1 --use-hotkey --message "Fuse partner AB12CD34"
+```
+
+- `--use-hotkey` matters. Sign with the **hotkey**, not the coldkey.
+- The text must match exactly: capital F, one space between words, your code in capitals, no full stop.
+- Option names differ between btcli versions. Run `btcli wallet sign --help` first and use the names it shows.
+
+btcli prints a signature: a long string of letters and digits.
+
+### 4. Paste your hotkey and signature
+
+On the same partner page, paste:
+
+- your hotkey address (starts with `5`), and
+- the signature.
+
+Fuse adds you to the public partner list. Validators check your signature themselves. If it does not verify, you are not paid.
+
+### 5. Share your link
+
+```
+https://app.usefuse.io/?r=<CODE>
+```
+
+Anyone who signs up through it and pays is your customer.
+
+## When pay arrives
+
+| Day | What happens |
+|---|---|
+| 0 | your customer pays by card |
+| 45 | the payment clears. About 01:00 UTC, validators add it to that day's weights |
+| 45 to 46 | the chain pays your hotkey during those 24 hours, a little each tempo (about every 72 minutes) |
+
+For a crypto payment, read 7 instead of 45.
+
+Pay arrives as SN47 alpha staked on your hotkey. You can see it with `btcli wallet overview --netuid 47`.
+
+Things that change what you get:
+
+- **A refund before day 45** (or day 7): that payment earns nothing.
+- **A refund after it cleared**: the amount is taken off your later earnings.
+- **A customer who pays more than $500 in a calendar month**: only $500 counts.
+- **A busy day**: if all partners together are owed more than 600 alpha, everyone is scaled down by the same factor.
+- **Your hotkey is not registered on the day a payment clears**: that payment earns nothing, and it is not paid later. Keep your hotkey registered.
+- **The alpha price**: dollars are turned into alpha at the 7-day average price. If the price falls after you are paid, your alpha is worth less.
+
+## Check your own numbers
+
+- The public partner list: `https://usefuse.io/api/partners`. Find your code and hotkey.
+- The public sales list: `https://usefuse.io/api/sales?day=YYYY-MM-DD`. Rows with your code are your sales. Customers appear as scrambled IDs, never names or emails.
+- The validator's leaderboard shows what each partner earned, or would earn in shadow mode.
+
+If a customer you know paid and no row shows your code, tell Fuse. See [ledger.md](ledger.md) to recompute a day yourself.
+
+## Rules
+
+Break these and your code is removed.
+
+1. **No self-referral.** Do not buy through your own link, and do not have someone in your household do it. It loses money anyway: you pay $1 to get 30 cents.
+2. **No brand-bidding ads.** Do not run ads on the word "Fuse", "usefuse" or close spellings.
+3. **No spam.** No bulk unsolicited messages, no fake reviews, no bots.
+4. **Say you are paid.** Wherever you share your link, make clear you earn from it.
+5. **No false claims** about what Fuse does, especially about privacy.
+
+## Honest notes
+
+- The sales list is **Fuse's own payment records**. Validators check signatures and arithmetic. They cannot check that a payment happened. You can check your own rows.
+- **Refunds are entered by hand** by the Fuse owner today.
+- Pay is in alpha, not dollars. Its price moves.
+- Paying commission in a token may have tax consequences where you live. That is yours to check.
+
+## Questions
+
+**Can one hotkey have several codes?** Yes. They are added together.
+
+**Can two hotkeys share a code?** No. The earliest valid entry holds the code.
+
+**Do I need to keep btcli or a computer running?** No. You need btcli once to register and once to sign.
+
+**I used a browser wallet to sign. Does that work?** Yes. Browser wallets wrap the text in `<Bytes>…</Bytes>` before signing. Validators accept both forms.
