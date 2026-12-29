@@ -150,7 +150,7 @@ def test_changed_ledger_hash_is_flagged_loudly(tmp_path, keys):
     assert v.alerts() == []
     saved = v.load_day("2026-12-28")["result"]
 
-    path = feeds_dir / "sales" / "2026-11-28.json"            # Fuse rewrites a day that was already read
+    path = feeds_dir / "sales" / "2026-12-21.json"            # Fuse rewrites a day that was already read
     d = json.load(open(path))
     d["rows"][0]["usd"] = 1900.0
     d["hash"] = rows_hash([parse_row(r) for r in d["rows"]])
@@ -159,17 +159,17 @@ def test_changed_ledger_hash_is_flagged_loudly(tmp_path, keys):
     clock.set("2026-12-29")
     v.step()
     texts = [a["text"] for a in v.alerts()]
-    assert any(t.startswith("LEDGER CHANGED 2026-11-28") for t in texts)
+    assert any(t.startswith("LEDGER CHANGED 2026-12-21") for t in texts)
     board = json.load(open(tmp_path / "state" / "public" / "leaderboard.json"))
-    assert any("LEDGER CHANGED 2026-11-28" in a["text"] for a in board["alerts"])
-    assert "LEDGER CHANGED 2026-11-28" in open(tmp_path / "state" / "public" / "leaderboard.md").read()
+    assert any("LEDGER CHANGED 2026-12-21" in a["text"] for a in board["alerts"])
+    assert "LEDGER CHANGED 2026-12-21" in open(tmp_path / "state" / "public" / "leaderboard.md").read()
     assert v.replay("2026-12-28")[2] and v.load_day("2026-12-28")["result"] == saved    # the first copy still rules
 
 
 def test_feed_hash_mismatch_stops_the_day_and_burns(tmp_path, keys):
     feeds_dir = tmp_path / "feeds"
     shutil.copytree(DEMO, feeds_dir)
-    path = feeds_dir / "sales" / "2026-11-28.json"
+    path = feeds_dir / "sales" / "2026-12-21.json"
     d = json.load(open(path))
     d["rows"][0]["usd"] = 1900.0                               # rows edited, hash left alone
     json.dump(d, open(path, "w"))

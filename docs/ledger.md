@@ -65,7 +65,7 @@ One UTC day of payments and refunds.
 | `rows[].customer` | a scrambled customer ID, 16 hex characters. The same customer always gets the same ID. No name, no email |
 | `rows[].code` | the partner code credited with this customer. Empty if none |
 | `rows[].usd` | dollars paid. **Negative for a refund row** |
-| `rows[].kind` | `card` or `crypto`. Decides when it pays: card 15 cents per dollar the next day and the rest after 30 days, crypto all of it the next day |
+| `rows[].kind` | `card` or `crypto`. Decides when it pays: card 15 cents per dollar the next day and the rest after 7 days, crypto all of it the next day |
 | `rows[].what` | what was bought: `plus`, `pro`, `max` or `credits`. Not used in the formula |
 | `rows[].at` | when the payment or refund happened, in milliseconds (UTC) |
 | `rows[].first` | when this customer first paid, in milliseconds. Not used by the pay formula since 0.2.0 (there is no time limit) |
@@ -158,7 +158,7 @@ PY
 
 | Step | Do this |
 |---|---|
-| 1 | clearing day = day of `at` + 30 (card) or + 1 (crypto). A card payment also has an early day: day of `at` + 1 |
+| 1 | clearing day = day of `at` + 7 (card) or + 1 (crypto). A card payment also has an early day: day of `at` + 1 |
 | 2 | subtract refund rows for this `id` dated before the day you are checking |
 | 3 | add this customer's earlier payments in the same calendar month (less refunds). Only what fits under $500 counts |
 | 4 | on the early day, owed = counted × 0.15 |

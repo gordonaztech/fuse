@@ -5,6 +5,7 @@ Versions follow `MAJOR.MINOR.PATCH`. A change to a pay rule is always listed her
 ## 0.3.0 (Dec 29 2026, founders)
 
 - **Founders.** The first 100 partners (`FUSE_FOUNDER_SLOTS`) who buy $100 of alpha (`FUSE_FOUNDER_USD`) with TAO on their own hotkey and keep it get 5 cents per dollar (`FUSE_FOUNDER_BONUS`) on top of their rate, for as long as the alpha stays. Checked from the public record of trades (`FUSE_TRADES_URL`), counted from `FUSE_FOUNDER_START`. Selling or moving the founder alpha ends it for that hotkey for good.
+- **Cards clear after 7 days**, not 30 (`FUSE_HOLD_CARD_DAYS`). A refund or chargeback after that comes off the partner's later earnings, as before.
 - For the holding rate, a founder's stake is counted less the founder amount.
 - Day files: `inputs.founders`, `inputs.founder_book`; totals have `founders_paid`. The leaderboard has a `founders` section.
 - New command line option `--trades <file>` for dry runs.

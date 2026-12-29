@@ -6,37 +6,37 @@
   {
    "code": "AAAA2222",
    "hotkey": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
-   "sig": "0xc4ba175428c8633d0b715d346b759ae568f13d1f3e556c514569af910deec333f3f2565746d20a5b7261f4875fde575822b5980fe986149398fffff99f2f8a8a",
+   "sig": "0xa22c85c3258e8c8def0678a80371e737ddae67b66a43627d4626f5e2d055b12ce0dd9e28480624edc83e16adbccd0334fdd663fb7a45a420e04addc454e17182",
    "at": 1793534400000
   },
   {
    "code": "BBBB3333",
    "hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
-   "sig": "0xf2a8eef0700bcbe43dd9eb1cf96b10cc90f62c7f09364ccf4096ee70743b721fcf372c6cc748a323869c01be747dde6f431d09ecb06bba8180301315ecdf2088",
+   "sig": "0x627931a2d6cf35d401bb7ce547ace64313c1090f1fc98dfc4cf8dec64926ea697ab4fb98ce1ad0a137c69248d6114f8cbbc5bd67514c56e73f93acdb3eb9dc81",
    "at": 1793534400000
   },
   {
    "code": "BBBB4444",
    "hotkey": "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty",
-   "sig": "0xe24db1c0572b87cd4e457c4f267c604f40dcf4420d8d085e488e6b39126a8542b65d5c7ba0c40bcba79378030f609e9cf62de2b88d3e9212e7bcf4bbd825be8f",
+   "sig": "0x5662d765af0672592d4bf8d000f234e34c4e7219a5c8f05b83165722ae8834089347fd5159f510b4bc93489d991ad5a4b4becd585e4706b0e4cee61a79dfc28c",
    "at": 1793620800000
   },
   {
    "code": "CCCC5555",
    "hotkey": "5FLSigC9HGRKVhB9FiEo4Y3koPsNmBmLJbpXg2mp1hXcS59Y",
-   "sig": "0x7e5022768db82a0c78fa5457e6978cdd0519cf1fa91ab723abeb4f17280b3c7a36b8ee492b19465f02907ca4442ce1347107fa5a3acc0a31d2a31fc27cb64385",
+   "sig": "0x88cb9a3f78a528e98a35e8ca2885c40b77cfee6e3bb782ddd958c3db7498fc72cb94cd497d02e05949b23eab3d843e95fbef1adc08eb05b705c5b50efb149681",
    "at": 1793534400000
   },
   {
    "code": "DDDD6666",
    "hotkey": "5DAAnrj7VHTznn2AWBemMuyBwZWs6FNFjdyVXUeYum3PTXFy",
-   "sig": "0xa283f8514ab46ff0cd0e0a49aa46c1dda89aaa54bd40e9420f94e0a8ceec9d4533b4a3f8b0cf54f387e769c7c3fb6434c549a49a39184a1a1a37b25f01b2dc88",
+   "sig": "0x10213c067183b453a67fc3d9060b3b2e50e70bf4baa1258629a875e40c01df022534bddd371d05ffb1586911b0d1806be0eb56caca10b117b851e06d8aa6a88a",
    "at": 1793534400000
   },
   {
    "code": "AAAA2222",
    "hotkey": "5HGjWAeFDfFCWPsjFQdVV2Msvz2XtMktvgocEZcCj68kUMaw",
-   "sig": "0xd26977aa3083a82e7f24521f8df7254ba99cbb003e30c7429506e07df045e72a535d4cb3dc77c8f08437e3499a194f230e8de96dafb19da3b3e1b9510decb98c",
+   "sig": "0x244d1df51d55e36d8d02b54d8bcfe1b9bdec34772c7c2c8d2ad1ac3b66bbbf59548302e00e2a77df904ed3a6debd6c433ff6ade6dd0331c8ee3fbc25cd7b3381",
    "at": 1793880000000
   }
  ]

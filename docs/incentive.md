@@ -26,7 +26,7 @@ A partner can never get more than 45 cents per dollar (40 for holding, plus 5 fo
 | `HOLD_CRYPTO_DAYS` | 1 | a crypto payment clears on payment day + 1 and pays all 30 cents then |
 | `CARD_EARLY_RATE` | 0.15 | the part of the 30 cents a card payment pays early |
 | `HOLD_EARLY_DAYS` | 1 | the early share is paid on payment day + 1 |
-| `HOLD_CARD_DAYS` | 30 | a card payment clears on payment day + 30 and pays the rest then |
+| `HOLD_CARD_DAYS` | 7 | a card payment clears on payment day + 7 and pays the rest then |
 | `PRICE_DAYS` | 7 | dollars become alpha at the 7-day average alpha price |
 | `MINER_SLOT_ALPHA_DAY` | 2,376 | the miner share of emissions: 33% of 7,200 alpha a day |
 | `SHADOW` | 1 | 1 = publish only, burn everything. 0 = pay |
@@ -37,7 +37,7 @@ Two limits are in the [fine print](#fine-print). All days are UTC days.
 
 For pay day **T**, the validator uses only sales rows dated **before T**. So everything it needs is complete when T starts.
 
-1. **Find the payments that pay today.** A crypto payment made on Dec 27 clears on Dec 28. A card payment made on Dec 27 gets its early share on Dec 28 and clears on Jan 26. A card payment made on Nov 28 clears on Dec 28.
+1. **Find the payments that pay today.** A crypto payment made on Dec 27 clears on Dec 28. A card payment made on Dec 27 gets its early share on Dec 28 and clears on Jan 3. A card payment made on Dec 21 clears on Dec 28.
 2. **Take off refunds made before today.** If the whole payment was refunded, it earns nothing.
 3. **Apply the customer limit** (see the fine print).
 4. **Check the partner.** The row's code must belong to a partner whose signature is valid and whose hotkey is registered on SN47 today. If not, the sale earns nothing and stays burned.
@@ -54,18 +54,18 @@ These weights stay in place for the 24 hours of pay day T. The next day is compu
 
 ## Worked example
 
-Alpha price (7-day average): **$0.45**. Pay day: **Dec 28 2026**. This is the sample data in `tests/fixtures/demo`; you can run it yourself (see [ledger.md](ledger.md)). In the sample the validator starts on Dec 27, so the November card payments had no early share and pay all 30 cents when they clear.
+Alpha price (7-day average): **$0.45**. Pay day: **Dec 28 2026**. This is the sample data in `tests/fixtures/demo`; you can run it yourself (see [ledger.md](ledger.md)). In the sample the validator starts on Dec 27, so the card payments made a week earlier had no early share and pay all 30 cents when they clear.
 
 | Sale | Paid on | Kind | Amount | What happens on Dec 28 | Counted |
 |---|---|---|---|---|---|
-| 1, Alice's link | Nov 28 | card | $19 | clears (day 30) | $19 at 30 cents |
-| 2, Alice's link | Nov 28 | card | $9 | refunded on Dec 5, before clearing | $0 |
-| 3, Bob's link | Nov 28 | card | $600 | clears, over the customer limit | $500 at 30 cents |
-| 4, Charlie's link | Nov 28 | card | $9 | Charlie's hotkey is not registered on SN47 | $0, burned |
-| 5, Dave's link | Nov 28 | card | $9 | Dave's signature does not verify | $0, burned |
-| 6, Bob's second link | Nov 28 | card | $19 | clears. The customer first paid over a year ago and still counts | $19 at 30 cents |
+| 1, Alice's link | Dec 21 | card | $19 | clears (day 7) | $19 at 30 cents |
+| 2, Alice's link | Dec 21 | card | $9 | refunded on Dec 24, before clearing | $0 |
+| 3, Bob's link | Dec 21 | card | $600 | clears, over the customer limit | $500 at 30 cents |
+| 4, Charlie's link | Dec 21 | card | $9 | Charlie's hotkey is not registered on SN47 | $0, burned |
+| 5, Dave's link | Dec 21 | card | $9 | Dave's signature does not verify | $0, burned |
+| 6, Bob's second link | Dec 21 | card | $19 | clears. The customer first paid over a year ago and still counts | $19 at 30 cents |
 | 7, Bob's second link | Dec 27 | crypto | $50 | clears (day 1) | $50 at 30 cents |
-| 10, Alice's link | Dec 27 | card | $20 | early share (day 1). The rest is paid on Jan 26 | $20 at 15 cents |
+| 10, Alice's link | Dec 27 | card | $20 | early share (day 1). The rest is paid on Jan 3 | $20 at 15 cents |
 
 | Partner | Owed | Alpha (÷ $0.45) | Weight (÷ 2,376) |
 |---|---|---|---|
@@ -76,7 +76,7 @@ Alpha price (7-day average): **$0.45**. Pay day: **Dec 28 2026**. This is the sa
 
 **A refund after clearing.** Alice also had a $9 card sale that cleared and paid on Dec 27 ($2.70). The customer was refunded on Dec 28. On pay day Dec 29 Alice has no new sales, so her balance becomes **−$2.70**. On Dec 30 a $19 sale clears: $5.70 − $2.70 = **$3.00** owed, 6.67 alpha.
 
-**A refund after the early share.** A customer pays $10 by card on Dec 27. On Dec 28 the partner is paid the early $1.50. The customer is refunded on Jan 5. On Jan 26, when the payment would have cleared, the partner is owed $0 less the $1.50 already paid: the balance becomes **−$1.50** and comes off later earnings. With a refund of $4 instead: $6 × 0.30 − $1.50 = **$0.30** owed.
+**A refund after the early share.** A customer pays $10 by card on Dec 27. On Dec 28 the partner is paid the early $1.50. The customer is refunded on Dec 30. On Jan 3, when the payment would have cleared, the partner is owed $0 less the $1.50 already paid: the balance becomes **−$1.50** and comes off later earnings. With a refund of $4 instead: $6 × 0.30 − $1.50 = **$0.30** owed.
 
 ## The holding rate
 
@@ -114,6 +114,7 @@ net    = bought − max(0, left − earned)
 
 - **One customer counts for at most $500 per calendar month** (`CUSTOMER_CAP_USD`). The validator adds up what the customer already paid earlier in the same month, less refunds, across all partners and in time order. Only the part that fits under $500 counts. Refunded money does not use up the limit.
 - **A day can never pay more than the miner emission of that day**, 2,376 alpha. If all partners together are owed more, everyone is multiplied by the same factor. The amount cut is not carried forward. At $0.45 per alpha this needs more than about $3,500 of counted sales in one day.
+- **A card payment can still be refunded or charged back after it has paid in full** (day 7). The amount paid for it is then taken off the partner's later earnings; a balance below zero is carried forward until it is cleared.
 - **The early share is an advance.** If a card payment is refunded or charged back, the advance is taken off the partner's later earnings.
 - **These rules can change.** A change is listed in [CHANGELOG.md](../CHANGELOG.md) with the version that carries it. Payments that have already been paid out are not recomputed.
 

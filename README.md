@@ -17,7 +17,7 @@
 2. Sign in at [app.usefuse.io](https://app.usefuse.io), open **Invite friends**, then **Become a partner**. You get a code.
 3. Sign the text `Fuse partner <CODE>` with your hotkey and paste the signature.
 4. Share your link: `https://app.usefuse.io/?r=<CODE>`.
-5. When your customers pay, you earn from the next day. Crypto payments pay in full the next day. Card payments pay half the next day and half after 30 days.
+5. When your customers pay, you earn from the next day. Crypto payments pay in full the next day. Card payments pay half the next day and half after 7 days.
 
 The full steps are in [docs/miner.md](docs/miner.md).
 
@@ -30,7 +30,7 @@ The full steps are in [docs/miner.md](docs/miner.md).
 | Holding rate | $0.40 per $1 for a partner who keeps at least 90% of the alpha earned in the last 30 days staked on the hotkey |
 | How long | every payment, for as long as the customer keeps paying |
 | Crypto payment | all 30 cents the next day |
-| Card payment | 15 cents the next day, 15 cents when it clears after 30 days |
+| Card payment | 15 cents the next day, 15 cents when it clears after 7 days |
 | Refund | that money earns nothing. Anything already paid for it is taken off the partner's later earnings |
 | Alpha price used | 7-day average, in dollars |
 | How much is paid in a day | it follows sales: 30 cents per dollar, nothing more. The only limit is the chain's own miner emission of the day |

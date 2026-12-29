@@ -46,22 +46,22 @@ partners = {"v": 1, "netuid": 47, "message": "Fuse partner {code}", "partners": 
 ]}
 
 days = {
-    "2026-11-27": [row(8, 8, "AAAA2222", 9.0, "card", "plus", "2026-11-27")],
-    "2026-11-28": [
-        row(1, 1, "AAAA2222", 19.0, "card", "pro", "2026-11-28"),
-        row(2, 2, "AAAA2222", 9.0, "card", "plus", "2026-11-28"),                        # refunded before clearing
-        row(3, 3, "BBBB3333", 600.0, "card", "credits", "2026-11-28"),                   # over the $500 cap
-        row(4, 4, "CCCC5555", 9.0, "card", "plus", "2026-11-28"),                        # unregistered hotkey
-        row(5, 5, "DDDD6666", 9.0, "card", "plus", "2026-11-28"),                        # bad signature
-        row(6, 6, "BBBB4444", 19.0, "card", "pro", "2026-11-28", first=ms("2025-10-01")),  # a customer of over a year: still counts
+    "2026-12-20": [row(8, 8, "AAAA2222", 9.0, "card", "plus", "2026-12-20")],
+    "2026-12-21": [
+        row(1, 1, "AAAA2222", 19.0, "card", "pro", "2026-12-21"),
+        row(2, 2, "AAAA2222", 9.0, "card", "plus", "2026-12-21"),                        # refunded before clearing
+        row(3, 3, "BBBB3333", 600.0, "card", "credits", "2026-12-21"),                   # over the $500 cap
+        row(4, 4, "CCCC5555", 9.0, "card", "plus", "2026-12-21"),                        # unregistered hotkey
+        row(5, 5, "DDDD6666", 9.0, "card", "plus", "2026-12-21"),                        # bad signature
+        row(6, 6, "BBBB4444", 19.0, "card", "pro", "2026-12-21", first=ms("2025-10-01")),  # a customer of over a year: still counts
     ],
-    "2026-11-30": [row(9, 9, "AAAA2222", 19.0, "card", "pro", "2026-11-30")],
-    "2026-12-05": [row(102, 2, "AAAA2222", -9.0, "card", "plus", "2026-12-05", first=ms("2026-11-28"), refund_of=2)],
+    "2026-12-23": [row(9, 9, "AAAA2222", 19.0, "card", "pro", "2026-12-23")],
+    "2026-12-24": [row(102, 2, "AAAA2222", -9.0, "card", "plus", "2026-12-24", first=ms("2026-12-21"), refund_of=2)],
     "2026-12-27": [
         row(7, 7, "BBBB4444", 50.0, "crypto", "credits", "2026-12-27"),                  # crypto: clears the next day
         row(10, 10, "AAAA2222", 20.0, "card", "credits", "2026-12-27"),                  # card: early share the next day
     ],
-    "2026-12-28": [row(108, 8, "AAAA2222", -9.0, "card", "plus", "2026-12-28", first=ms("2026-11-27"), refund_of=8)],  # after clearing
+    "2026-12-28": [row(108, 8, "AAAA2222", -9.0, "card", "plus", "2026-12-28", first=ms("2026-12-20"), refund_of=8)],  # after clearing
 }
 
 os.makedirs(os.path.join(OUT, "sales"), exist_ok=True)

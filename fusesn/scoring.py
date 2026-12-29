@@ -2,7 +2,7 @@
 
 Pay day T uses only ledger rows dated before T, so every input is complete when T starts.
 
-  1. A crypto payment clears on payment day + 1. A card payment clears on payment day + 30, and pays an early
+  1. A crypto payment clears on payment day + 1. A card payment clears on payment day + 7, and pays an early
      share (CARD_EARLY_RATE, 15 of the 30 cents) on payment day + 1. Every payment a customer makes counts, for as
      long as the customer pays.
   2. Refunds of that payment dated before T come off it. Nothing left = nothing earned.

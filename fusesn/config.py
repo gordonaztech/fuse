@@ -1,6 +1,6 @@
 """All tunable numbers in one place. Every value can be overridden with an env var named FUSE_<NAME>.
 
-Example: FUSE_SHADOW=0, FUSE_API=https://usefuse.io, FUSE_HOLD_CARD_DAYS=30.
+Example: FUSE_SHADOW=0, FUSE_API=https://usefuse.io, FUSE_HOLD_CARD_DAYS=7.
 All validators must run the same values, or their weights will differ.
 """
 from __future__ import annotations
@@ -46,7 +46,7 @@ class Config:
     FOUNDER_START: str = ""               # buys count from 00:00 UTC of this day (YYYY-MM-DD). Empty = the first pay day
     CARD_EARLY_RATE: float = 0.15         # the part of RATE paid early on a card payment; the rest is paid when it clears
     HOLD_EARLY_DAYS: int = 1              # the early share of a card payment is paid on payment day + 1
-    HOLD_CARD_DAYS: int = 30              # a card payment clears on payment day + 30
+    HOLD_CARD_DAYS: int = 7               # a card payment clears on payment day + 7
     HOLD_CRYPTO_DAYS: int = 1             # a crypto payment cannot be charged back: it clears on payment day + 1
     CUSTOMER_CAP_USD: float = 500.0       # one customer counts for at most this much per calendar month (UTC)
     MINER_SLOT_ALPHA_DAY: float = 2376.0  # the miner emission: 33% of 7,200 alpha a day. weight = alpha owed / this

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "day": "2026-11-27",
+ "day": "2026-12-20",
  "rows": [
   {
    "id": "0000000000000008",
@@ -9,11 +9,11 @@
    "usd": 9.0,
    "kind": "card",
    "what": "plus",
-   "at": 1795780800000,
-   "first": 1795780800000,
+   "at": 1797768000000,
+   "first": 1797768000000,
    "refund_of": ""
   }
  ],
- "hash": "89de50538c2a4116770d015deec38432f8f0d5d4dd23153a4500762967065da5",
+ "hash": "e1d067d3813111a7c6306c44ce808a22c49ae08e14a8ebfb8416d9380a9f6533",
  "hashed": "sha256 of one line per row: id|customer|code|cents|kind|what|at|first|refund_of, joined by newlines"
 }

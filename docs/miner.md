@@ -10,7 +10,7 @@ A miner on SN47 is a **partner**: someone who brings paying customers to [Fuse](
 
 - **30 cents of alpha for every dollar** your customer pays Fuse.
 - For **as long as that customer keeps paying**. There is no time limit.
-- You start earning **the day after** a customer pays. A crypto payment pays all 30 cents the next day. A card payment pays **15 cents the next day** and the other **15 cents after 30 days**, when it clears.
+- You start earning **the day after** a customer pays. A crypto payment pays all 30 cents the next day. A card payment pays **15 cents the next day** and the other **15 cents after 7 days**, when it clears.
 - **Hold and earn 40 cents.** Keep at least 90% of the alpha you earned in the last 30 days staked on your hotkey and you are paid 40 cents per dollar instead of 30. New partners start at 40.
 - **Founders earn 5 cents more, for good.** The first 100 partners who buy $100 of alpha with TAO on their own hotkey, and keep it there, are paid 35 cents per dollar, or 45 while holding. See [Become a founder](#become-a-founder).
 - Pay follows sales. There is no fixed daily pot to share.
@@ -99,7 +99,7 @@ Pay arrives as SN47 alpha staked on your hotkey. You can see it with `btcli wall
 
 Things that change what you get:
 
-- **A refund**: refunded money earns nothing. If you were already paid for it (the early half, or a refund after day 30), the amount is taken off your later earnings.
+- **A refund**: refunded money earns nothing. If you were already paid for it (the early half, or a refund after day 7), the amount is taken off your later earnings.
 - **Your hotkey is not registered on a day a payment pays**: that part earns nothing, and it is not paid later. Keep your hotkey registered.
 - **Fine print**: the full terms, including the limits on a single customer and on a single day, are in [incentive.md](incentive.md#fine-print).
 - **The alpha price**: dollars are turned into alpha at the 7-day average price. If the price falls after you are paid, your alpha is worth less.

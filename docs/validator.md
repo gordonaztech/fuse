@@ -130,7 +130,7 @@ Every number in `fusesn/config.py` can be set with a `FUSE_` env var, in the env
 | `FUSE_FOUNDER_BONUS`, `FUSE_FOUNDER_USD`, `FUSE_FOUNDER_SLOTS` | `0.05`, `100`, `100` | founders. `FUSE_FOUNDER_SLOTS=0` switches them off |
 | `FUSE_FOUNDER_START` | empty | founder buys count from 00:00 UTC of this day. Empty = the first pay day |
 | `FUSE_TRADES_URL` | `https://api.taoswap.org/v1/trades/` | the public record of alpha buys, sells and moves, read once a day for the founder check |
-| `FUSE_RATE`, `FUSE_CARD_EARLY_RATE`, `FUSE_HOLD_EARLY_DAYS`, `FUSE_HOLD_CARD_DAYS`, `FUSE_HOLD_CRYPTO_DAYS`, `FUSE_CUSTOMER_CAP_USD`, `FUSE_MINER_SLOT_ALPHA_DAY`, `FUSE_PRICE_DAYS` | `0.30`, `0.15`, `1`, `30`, `1`, `500`, `2376`, `7` | the pay rules |
+| `FUSE_RATE`, `FUSE_CARD_EARLY_RATE`, `FUSE_HOLD_EARLY_DAYS`, `FUSE_HOLD_CARD_DAYS`, `FUSE_HOLD_CRYPTO_DAYS`, `FUSE_CUSTOMER_CAP_USD`, `FUSE_MINER_SLOT_ALPHA_DAY`, `FUSE_PRICE_DAYS` | `0.30`, `0.15`, `1`, `7`, `1`, `500`, `2376`, `7` | the pay rules |
 | `FUSE_ALPHA_USD` | `0` | above 0 fixes the price. Tests only. Never on a live validator |
 | `FUSE_WEIGHTS_INTERVAL_BLOCKS` | `360` | blocks between weights calls |
 | `BTCLI`, `FUSE_NETWORK` | `btcli`, `finney` | which btcli, which network |
@@ -156,7 +156,7 @@ python scripts/run_validator.py --day 2026-12-28 --state-dir /tmp/fuse-check
 **Check one sale with a calculator:**
 
 1. Open `state/ledger/<payment day>.json` and find the row.
-2. Clearing day = payment day + 30 (card) or + 1 (crypto). A card payment also pays an early share on payment day + 1.
+2. Clearing day = payment day + 7 (card) or + 1 (crypto). A card payment also pays an early share on payment day + 1.
 3. Counted dollars = the amount, less refunds dated before that day, limited by the $500 customer cap.
 4. Owed = counted × 0.15 on the early day. On the clearing day: counted × 0.30 (× 0.40 if the hotkey is in `inputs.holders` of that day, plus 0.05 if it is in `inputs.founders`), less the early share already paid (`credited` in the early day's file, key `<id>:early`).
 5. Alpha = owed ÷ `price_usd` in `state/days/<clearing day>.json`.

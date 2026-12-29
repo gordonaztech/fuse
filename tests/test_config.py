@@ -3,7 +3,7 @@ from fusesn.config import Config
 
 def test_defaults_match_the_published_rules():
     c = Config()
-    assert (c.RATE, c.CARD_EARLY_RATE, c.HOLD_EARLY_DAYS, c.HOLD_CARD_DAYS, c.HOLD_CRYPTO_DAYS) == (0.30, 0.15, 1, 30, 1)
+    assert (c.RATE, c.CARD_EARLY_RATE, c.HOLD_EARLY_DAYS, c.HOLD_CARD_DAYS, c.HOLD_CRYPTO_DAYS) == (0.30, 0.15, 1, 7, 1)
     assert (c.HOLD_RATE, c.HOLD_KEEP, c.HOLD_DAYS) == (0.40, 0.90, 30)
     assert (c.FOUNDER_BONUS, c.FOUNDER_USD, c.FOUNDER_SLOTS) == (0.05, 100.0, 100)
     assert c.HOLD_RATE + c.FOUNDER_BONUS < 0.5 and "FOUNDER_BONUS" in c.pay_rules()      # never above 50 cents per dollar
