@@ -1,6 +1,6 @@
 """All tunable numbers in one place. Every value can be overridden with an env var named FUSE_<NAME>.
 
-Example: FUSE_SHADOW=0, FUSE_API=https://usefuse.io, FUSE_HOLD_CARD_DAYS=7.
+Example: FUSE_SHADOW=1, FUSE_API=https://usefuse.io, FUSE_HOLD_CARD_DAYS=7.
 All validators must run the same values, or their weights will differ.
 """
 from __future__ import annotations
@@ -14,7 +14,7 @@ def _env(name: str, default):
     if v is None or v == "":
         return default
     t = type(default)
-    if t is bool:   # a switch only flips on a clear word; anything else keeps the default (so a typo never turns pay on)
+    if t is bool:   # a switch only flips on a clear word; anything else keeps the default
         w = v.strip().lower()
         if w in ("1", "true", "yes", "on"):
             return True
@@ -59,7 +59,7 @@ class Config:
     TAO_USD_URL: str = "https://api.coingecko.com/api/v3/coins/bittensor/market_chart?vs_currency=usd&days={days}&interval=daily"
 
     # mode
-    SHADOW: bool = True                   # True: compute and publish, but send 100% of weight to UID 0. FUSE_SHADOW=0 pays
+    SHADOW: bool = False                  # False: pay. FUSE_SHADOW=1: compute and publish only, send 100% of weight to UID 0
     START_DAY: str = ""                   # first pay day (YYYY-MM-DD). Empty = the day the validator first runs
 
     # timing

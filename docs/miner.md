@@ -4,7 +4,7 @@ A miner on SN47 is a **partner**: someone who brings paying customers to [Fuse](
 
 **You do not run a server.** No machine to keep online, no GPU, no API keys.
 
-**Status:** shadow mode. You can sign up and share your link today. The public leaderboard shows what you would earn. Real pay starts when a release in [CHANGELOG.md](../CHANGELOG.md) says so.
+**Status:** live since Dec 29 2026. Sign up, share your link, and you are paid from the day after your first sale.
 
 ## What you earn
 
@@ -108,7 +108,7 @@ Things that change what you get:
 
 - The public partner list: `https://usefuse.io/api/partners`. Find your code and hotkey.
 - The public sales list: `https://usefuse.io/api/sales?day=YYYY-MM-DD`. Rows with your code are your sales. Customers appear as scrambled IDs, never names or emails.
-- The validator's leaderboard shows what each partner earned, or would earn in shadow mode.
+- The validator's leaderboard shows what each partner earned.
 
 If a customer you know paid and no row shows your code, tell Fuse. See [ledger.md](ledger.md) to recompute a day yourself.
 

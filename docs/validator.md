@@ -9,7 +9,7 @@ A validator does four things:
 
 It does not test miners and it needs no API keys. The formula is in [incentive.md](incentive.md). The feeds are in [ledger.md](ledger.md).
 
-**Status:** shadow mode by default. The validator sends 100% of weight to UID 0 and publishes what partners would earn. This repository's chain calls have not yet been run against the live chain; see section 8.
+**Status:** live since Dec 29 2026. The validator pays partners by default. See section 9 for what is not yet proven.
 
 ## 1. What you need
 
@@ -39,7 +39,7 @@ Start with a dry run. It reads the feeds and the metagraph, prints the leaderboa
 python scripts/run_validator.py --wallet YOURWALLET --hotkey default --dry-run --once
 ```
 
-Then run it for real. With the default `FUSE_SHADOW=1` this sets `--uids 0 --weights 1` each tempo:
+Then run it for real. It sets weights each tempo: partners are paid and the rest goes to UID 0.
 
 ```bash
 python scripts/run_validator.py --wallet YOURWALLET --hotkey default
@@ -62,10 +62,10 @@ Keep it running with your usual process manager (systemd, PM2, Docker). It is re
 
 | `FUSE_SHADOW` | Weights | Leaderboard |
 |---|---|---|
-| `1` (default), unset, or anything unclear | 100% to UID 0 | shows what each partner **would** earn |
-| `0` | partners are paid; the rest goes to UID 0 | shows what each partner earned |
+| `0` (default), unset, or anything unclear | partners are paid; the rest goes to UID 0 | shows what each partner earned |
+| `1` | 100% to UID 0 | shows what each partner **would** earn |
 
-- Switch to `0` only when a release in [CHANGELOG.md](../CHANGELOG.md) says so. All validators must switch together, or their weights will disagree.
+- Shadow mode is for testing. A validator on mainnet runs with `0`, or its weights will disagree with the others.
 - A pay day computed in shadow mode is never paid later, even if you switch afterwards.
 - Balances from shadow days do not carry into live days.
 
@@ -120,7 +120,7 @@ Every number in `fusesn/config.py` can be set with a `FUSE_` env var, in the env
 
 | Variable | Default | What it does |
 |---|---|---|
-| `FUSE_SHADOW` | `1` | shadow mode (section 4) |
+| `FUSE_SHADOW` | `0` | `1` = shadow mode (section 4) |
 | `FUSE_API` | `https://usefuse.io` | where the feeds live |
 | `FUSE_STATE_DIR` | `state` | state folder |
 | `FUSE_START_DAY` | empty | first pay day to compute. Empty = the day of the first run |
@@ -179,5 +179,5 @@ Be aware of these before you rely on this code.
 - [ ] Keep the hotkey on the validator machine and the coldkey somewhere else.
 - [ ] First run with `--dry-run --once`. Read the printed weight vector and the btcli command.
 - [ ] Stop any older weights setter for this hotkey first. Two setters hit the rate limit.
-- [ ] Leave `FUSE_SHADOW=1` until a release says otherwise.
+- [ ] Leave `FUSE_SHADOW` unset (or `0`) on mainnet.
 - [ ] Watch `state/alerts.jsonl` and `state/weights.jsonl` for `"ok": false`. A validator that sets no weights for too long loses its standing.

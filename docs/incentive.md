@@ -2,7 +2,7 @@
 
 This page gives the full formula, a worked example, and an honest list of what a validator can and cannot check.
 
-**Status:** shadow mode. The numbers are computed and published. Nothing is paid yet.
+**Status:** live since Dec 29 2026.
 
 ## The idea
 
@@ -29,7 +29,7 @@ A partner can never get more than 45 cents per dollar (40 for holding, plus 5 fo
 | `HOLD_CARD_DAYS` | 7 | a card payment clears on payment day + 7 and pays the rest then |
 | `PRICE_DAYS` | 7 | dollars become alpha at the 7-day average alpha price |
 | `MINER_SLOT_ALPHA_DAY` | 2,376 | the miner share of emissions: 33% of 7,200 alpha a day |
-| `SHADOW` | 1 | 1 = publish only, burn everything. 0 = pay |
+| `SHADOW` | 0 | 0 = pay. 1 = publish only, burn everything (for testing) |
 
 Two limits are in the [fine print](#fine-print). All days are UTC days.
 

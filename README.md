@@ -9,7 +9,7 @@
 | Validators | read two public Fuse feeds, recompute pay with a public formula, set weights |
 | Not earned | burned through UID 0 |
 
-**Status: shadow mode.** This code computes what each partner would earn and publishes it. It sends 100% of weight to UID 0. Nothing in this repository is live on chain yet, and nothing here has been audited. The two Fuse feeds it reads are still being built. Real pay starts only when a release in [CHANGELOG.md](CHANGELOG.md) says so.
+**Status: live on SN47 since Dec 29 2026.** Partners are paid from the first pay day. Nothing here has been audited. Rule changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## How a miner earns
 

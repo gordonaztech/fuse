@@ -1,6 +1,6 @@
 """Command line for the Fuse SN47 validator. See docs/validator.md.
 
-  python scripts/run_validator.py --wallet W --hotkey H            run (shadow mode unless FUSE_SHADOW=0)
+  python scripts/run_validator.py --wallet W --hotkey H            run (pays partners; FUSE_SHADOW=1 only computes and publishes)
   python scripts/run_validator.py --wallet W --hotkey H --dry-run  same, but never sends weights; prints them
   python scripts/run_validator.py --day 2026-12-28                 recompute one pay day and print it; sends nothing
 

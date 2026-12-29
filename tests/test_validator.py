@@ -229,7 +229,7 @@ def test_cli_day_replay_on_fixtures(tmp_path, capsys):
     args = ["--fixtures", DEMO, "--metagraph", os.path.join(DEMO, "metagraph.json"), "--price", "0.45", "--state-dir", str(tmp_path / "s")]
     assert main(["--day", "2026-12-28", *args]) == 0
     out = capsys.readouterr().out
-    assert "is not saved" in out and "379.3333" in out and "uid    0  1.00000000" in out
+    assert "is not saved" in out and "379.3333" in out and "uid    0  0.83221100" in out and "uid    2  0.15965208" in out
     assert not os.listdir(tmp_path / "s" / "days")            # a replay saves no result
     assert FileChain(os.path.join(DEMO, "metagraph.json")).snapshot().block > 0
 

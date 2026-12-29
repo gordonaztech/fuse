@@ -2,6 +2,10 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. A change to a pay rule is always listed here, with the env var that carries it.
 
+## 0.4.0 (Dec 29 2026, live)
+
+- **Live on SN47.** The validator pays partners by default (`FUSE_SHADOW` default 1 → 0). Shadow mode stays as a testing switch.
+
 ## 0.3.0 (Dec 29 2026, founders)
 
 - **Founders.** The first 100 partners (`FUSE_FOUNDER_SLOTS`) who buy $100 of alpha (`FUSE_FOUNDER_USD`) with TAO on their own hotkey and keep it get 5 cents per dollar (`FUSE_FOUNDER_BONUS`) on top of their rate, for as long as the alpha stays. Checked from the public record of trades (`FUSE_TRADES_URL`), counted from `FUSE_FOUNDER_START`. Selling or moving the founder alpha ends it for that hotkey for good.
