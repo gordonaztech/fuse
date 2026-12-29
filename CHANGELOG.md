@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`. A change to a pay rule is always listed here, with the env var that carries it.
 
+## 0.3.0 (Dec 29 2026, founders)
+
+- **Founders.** The first 100 partners (`FUSE_FOUNDER_SLOTS`) who buy $100 of alpha (`FUSE_FOUNDER_USD`) with TAO on their own hotkey and keep it get 5 cents per dollar (`FUSE_FOUNDER_BONUS`) on top of their rate, for as long as the alpha stays. Checked from the public record of trades (`FUSE_TRADES_URL`), counted from `FUSE_FOUNDER_START`. Selling or moving the founder alpha ends it for that hotkey for good.
+- For the holding rate, a founder's stake is counted less the founder amount.
+- Day files: `inputs.founders`, `inputs.founder_book`; totals have `founders_paid`. The leaderboard has a `founders` section.
+- New command line option `--trades <file>` for dry runs.
+
 ## 0.2.0 (Dec 28 2026, pay from day one, shadow mode)
 
 Pay rules changed before anything went live. **Still not live on chain.** A validator moving from 0.1.0 must start with an empty state directory: days saved by 0.1.0 do not replay under these rules.

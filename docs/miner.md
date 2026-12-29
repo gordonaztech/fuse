@@ -12,6 +12,7 @@ A miner on SN47 is a **partner**: someone who brings paying customers to [Fuse](
 - For **as long as that customer keeps paying**. There is no time limit.
 - You start earning **the day after** a customer pays. A crypto payment pays all 30 cents the next day. A card payment pays **15 cents the next day** and the other **15 cents after 30 days**, when it clears.
 - **Hold and earn 40 cents.** Keep at least 90% of the alpha you earned in the last 30 days staked on your hotkey and you are paid 40 cents per dollar instead of 30. New partners start at 40.
+- **Founders earn 5 cents more, for good.** The first 100 partners who buy $100 of alpha with TAO on their own hotkey, and keep it there, are paid 35 cents per dollar, or 45 while holding. See [Become a founder](#become-a-founder).
 - Pay follows sales. There is no fixed daily pot to share.
 - There is no ranking. Five customers earn exactly five customers' worth.
 
@@ -73,6 +74,16 @@ https://app.usefuse.io/?r=<CODE>
 ```
 
 Anyone who signs up through it and pays is your customer.
+
+## Become a founder
+
+There are 100 places. Link your hotkey first (steps 1 to 4 above).
+
+1. Buy at least $100 of SN47 alpha **with TAO**, staked on **your own partner hotkey** (not on a validator). With btcli: `btcli stake add --netuid 47 --hotkey <your hotkey address> --amount <TAO>`. Buy a little more than $100, because the amount is checked at the 7-day average price.
+2. The next pay day (after 01:00 UTC) the leaderboard lists you as a founder.
+3. Keep it there. You may sell the alpha the subnet pays you. If you sell or move any of the founder alpha, you stop being a founder and that hotkey cannot become one again.
+
+Only alpha bought after the start date counts. Alpha you already own, moved in from another hotkey, does not. Alpha staked on your own hotkey earns no validator dividends. The exact rule is in [incentive.md](incentive.md#founders).
 
 ## When pay arrives
 

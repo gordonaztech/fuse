@@ -10,6 +10,7 @@ from fusesn import sig
 from fusesn.chain import BtcliChain, FileChain, MockChain
 from fusesn.config import Config
 from fusesn.feeds import FileFeeds
+from fusesn.founders import FileTrades, TradesError
 from fusesn.ledger import parse_row, rows_hash
 from fusesn.price import FixedPrice
 from fusesn.validator import Validator
@@ -231,3 +232,70 @@ def test_cli_day_replay_on_fixtures(tmp_path, capsys):
     assert "is not saved" in out and "379.3333" in out and "uid    0  1.00000000" in out
     assert not os.listdir(tmp_path / "s" / "days")            # a replay saves no result
     assert FileChain(os.path.join(DEMO, "metagraph.json")).snapshot().block > 0
+
+
+# ---- founders ----
+def buy(day, hotkey, alpha, side="buy"):
+    return {"day": day, "block": 1, "side": side, "operation": "add" if side == "buy" else "remove", "hotkey": hotkey, "coldkey": "ck",
+            "alpha": int(alpha * 10**9), "counterparty_netuid": None, "counterparty_hotkey": None}
+
+
+def test_a_founder_is_paid_5_cents_more_and_loses_it_by_selling(tmp_path, keys):
+    v, chain, clock = make(tmp_path, keys, day="2026-12-27", shadow=False)
+    need = 100 / 0.45
+    data = {"pool": [buy("2026-12-26", keys["Bob"], need + 1)], "moves": {}}
+    v.trades = FileTrades(data=data)
+    v.cfg.FOUNDER_START = "2026-12-26"
+    chain.alpha_stake = [0.0, 1000.0, need + 1, 0.0, 0.0]                  # Bob holds only his founder buy
+    v.step()
+    assert v.load_day("2026-12-27")["inputs"]["founders"] == [keys["Bob"]]
+    clock.set("2026-12-28")
+    v.step()
+    d28 = v.load_day("2026-12-28")
+    assert d28["inputs"]["founders"] == [keys["Bob"]] and keys["Bob"] in d28["inputs"]["holders"]   # nothing earned yet
+    assert d28["result"]["hotkeys"][keys["Bob"]] == pytest.approx(569 * 0.45 / 0.45, abs=1e-5)      # 40 + 5 cents
+    assert v.replay("2026-12-28")[2] is True
+    board = json.load(open(tmp_path / "state" / "public" / "leaderboard.json"))
+    assert board["founders"]["active"] == 1 and [r["founder"] for r in board["partners"] if r["hotkey"] == keys["Bob"]] == [True]
+
+    # his stake is his founder buy only: the 569 alpha he earned is gone, so he is no holder, but still a founder
+    clock.set("2026-12-29")
+    v.step()
+    d29 = v.load_day("2026-12-29")["inputs"]
+    assert d29["founders"] == [keys["Bob"]] and keys["Bob"] not in d29["holders"]
+
+    data["pool"].append(buy("2026-12-29", keys["Bob"], 700, side="sell"))  # sells more than he earned: founder buy touched
+    clock.set("2026-12-30")
+    v.step()
+    d30 = v.load_day("2026-12-30")["inputs"]
+    assert d30["founders"] == [] and d30["founder_book"]["lost"] == {keys["Bob"]: "2026-12-30"}
+
+
+def test_founders_are_kept_when_the_trade_record_cannot_be_read(tmp_path, keys):
+    v, chain, clock = make(tmp_path, keys, day="2026-12-27", shadow=False)
+    v.cfg.FOUNDER_START = "2026-12-26"
+    v.trades = FileTrades(data={"pool": [buy("2026-12-26", keys["Bob"], 300)], "moves": {}})
+    v.step()
+
+    class Down:
+        def pool(self, *a):
+            raise TradesError("down")
+    v.trades = Down()
+    clock.set("2026-12-28")
+    v.step()
+    assert v.load_day("2026-12-28")["inputs"]["founders"] == [keys["Bob"]]
+    assert any("FOUNDERS NOT CHECKED" in a["text"] for a in v.alerts())
+
+
+def test_no_trade_record_means_no_founders(tmp_path, keys):
+    v, _, _ = make(tmp_path, keys, shadow=False)
+    v.step()
+    assert v.load_day("2026-12-28")["inputs"]["founders"] == []
+
+
+def test_a_hotkey_without_a_partner_code_cannot_be_a_founder(tmp_path, keys):
+    v, _, _ = make(tmp_path, keys, day="2026-12-27", shadow=False)
+    v.cfg.FOUNDER_START = "2026-12-26"
+    v.trades = FileTrades(data={"pool": [buy("2026-12-26", keys["Eve"], 5000)], "moves": {}})    # registered, no code
+    v.step()
+    assert v.load_day("2026-12-27")["inputs"]["founders"] == []

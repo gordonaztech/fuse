@@ -17,7 +17,7 @@ import os
 import time
 from typing import Callable
 
-from . import __version__, leaderboard, sig
+from . import __version__, founders as founders_mod, leaderboard, sig
 from .config import Config
 from .days import add_days, day_of, is_day
 from .ledger import LedgerStore
@@ -37,8 +37,9 @@ def _write_json(path: str, obj) -> None:
 
 class Validator:
     def __init__(self, cfg: Config, feeds, chain, price, state_dir: str = "state",
-                 verify: Callable[[str, str, str], bool] = sig.verify, clock: Callable[[], float] = time.time):
+                 verify: Callable[[str, str, str], bool] = sig.verify, clock: Callable[[], float] = time.time, trades=None):
         self.cfg, self.feeds, self.chain, self.price, self.verify, self.clock = cfg, feeds, chain, price, verify, clock
+        self.trades = trades              # the record of alpha buys and sells (founders.py). None = no founders
         self.state_dir = state_dir
         self.days_dir = os.path.join(state_dir, "days")
         self.public_dir = os.path.join(state_dir, "public")
@@ -96,23 +97,44 @@ class Validator:
                 carry = dict(last["carry"])
         return carry, credited
 
-    def holders(self, day: str, snap, shadow: bool) -> list[str]:
+    def earned(self, first: str, day: str) -> dict[str, float]:
+        """hotkey -> alpha paid on live pay days from `first` up to the day before `day`."""
+        out: dict[str, float] = {}
+        for d in self.computed_days():
+            if first <= d < day:
+                res = self.load_day(d)["result"]
+                if not res["shadow"]:
+                    for hk, a in res["hotkeys"].items():
+                        out[hk] = out.get(hk, 0.0) + float(a)
+        return out
+
+    def founder_book(self, day: str, price_usd: float, registered: set[str]) -> dict:
+        """The founder book for `day` (see founders.py), built on the book saved with the pay day before it.
+        If the record of trades cannot be read, yesterday's founders are kept and an alert is written."""
+        earlier = [d for d in self.computed_days() if d < day]
+        prev = self.load_day(earlier[-1])["inputs"].get("founder_book") if earlier else None
+        start = self.cfg.FOUNDER_START if is_day(self.cfg.FOUNDER_START) else self.meta.get("start_day", day)
+        keep = {"start": start, "need_alpha": round(self.cfg.FOUNDER_USD / price_usd, 6), "nets": {},
+                "founders": dict((prev or {}).get("founders") or {}), "lost": dict((prev or {}).get("lost") or {})}
+        if self.trades is None:
+            return keep
+        try:
+            return founders_mod.advance(prev, day, start, self.trades, price_usd, registered, self.earned(start, day), self.cfg)
+        except founders_mod.TradesError as e:
+            self.alert(f"FOUNDERS NOT CHECKED {day}: {e}. Yesterday's founders are kept.", day)
+            return dict(keep, error=str(e))
+
+    def holders(self, day: str, snap, shadow: bool, reserve: dict[str, float] | None = None) -> list[str]:
         """Hotkeys paid at HOLD_RATE on `day`: those whose alpha stake is at least HOLD_KEEP of the alpha they were
         paid on live pay days in the HOLD_DAYS before `day`. A partner who has earned nothing yet is a holder.
-        Shadow days pay nothing, so they are not counted. No stake data = no holders."""
+        Shadow days pay nothing, so they are not counted. No stake data = no holders.
+        `reserve` is alpha that does not count as held earnings: a founder's own buy."""
         stake = snap.stake_of()
         if stake is None or self.cfg.HOLD_RATE <= self.cfg.RATE:
             return []
-        earned: dict[str, float] = {}
-        if not shadow:
-            first = add_days(day, -self.cfg.HOLD_DAYS)
-            for d in self.computed_days():
-                if first <= d < day:
-                    res = self.load_day(d)["result"]
-                    if not res["shadow"]:
-                        for hk, a in res["hotkeys"].items():
-                            earned[hk] = earned.get(hk, 0.0) + float(a)
-        return sorted(hk for hk, s in stake.items() if s + 1e-9 >= self.cfg.HOLD_KEEP * earned.get(hk, 0.0))
+        earned = {} if shadow else self.earned(add_days(day, -self.cfg.HOLD_DAYS), day)
+        reserve = reserve or {}
+        return sorted(hk for hk, s in stake.items() if s - reserve.get(hk, 0.0) + 1e-9 >= self.cfg.HOLD_KEEP * earned.get(hk, 0.0))
 
     def burn_uid(self, snap) -> int | None:
         """UID that receives the burn: the subnet owner's hotkey. None if the chain names an owner hotkey that is
@@ -147,13 +169,16 @@ class Validator:
         registered = sorted(h for u, h in enumerate(snap.hotkeys) if h and u != burn)
         ledger_days = [d for d in self.store.days() if d < day]
         carry_in, credited = self.history(day, self.cfg.SHADOW)
-        holders = [h for h in self.holders(day, snap, self.cfg.SHADOW) if h in set(registered)]
+        book = self.founder_book(day, price_usd, set(registered) & set(pl.by_code.values()))   # only partners can become founders
+        founders = sorted(h for h in book["founders"] if h in set(registered))
+        reserve = {h: float(v["alpha"]) for h, v in book["founders"].items()}
+        holders = [h for h in self.holders(day, snap, self.cfg.SHADOW, reserve) if h in set(registered)]
         inputs = {"rules": self.cfg.pay_rules(), "shadow": self.cfg.SHADOW, "price_usd": price_usd, "price": price_detail,
                   "partners": pl.by_code, "partner_rejects": pl.rejected, "partner_notes": pl.notes,
-                  "registered": registered, "holders": holders, "block": snap.block, "carry_in": carry_in,
+                  "registered": registered, "holders": holders, "founders": founders, "founder_book": book, "block": snap.block, "carry_in": carry_in,
                   "ledger": {d: self.store.hash(d) for d in ledger_days}}
         res = score_day(day, self.store.rows_for(ledger_days), pl.by_code, set(registered), price_usd, carry_in,
-                        credited, self.cfg, shadow=self.cfg.SHADOW, holders=set(holders))
+                        credited, self.cfg, shadow=self.cfg.SHADOW, holders=set(holders), founders=set(founders))
         rec = {"v": 1, "day": day, "version": __version__, "computed_at": int(now), "inputs": inputs, "result": res.to_json()}
         if save:
             _write_json(os.path.join(self.days_dir, day + ".json"), rec)
@@ -177,7 +202,8 @@ class Validator:
                 raise ValueError(f"local ledger copy of {d} has a different hash than when {day} was computed")
         _, credited = self.history(day, bool(inp["shadow"]))
         res = score_day(day, self.store.rows_for(inp["ledger"]), inp["partners"], set(inp["registered"]), inp["price_usd"],
-                        inp["carry_in"], credited, cfg, shadow=bool(inp["shadow"]), holders=set(inp.get("holders", []))).to_json()
+                        inp["carry_in"], credited, cfg, shadow=bool(inp["shadow"]), holders=set(inp.get("holders", [])),
+                        founders=set(inp.get("founders", []))).to_json()
         return rec["result"], res, json.dumps(res, sort_keys=True) == json.dumps(rec["result"], sort_keys=True)
 
     def catch_up(self, snap) -> dict | None:

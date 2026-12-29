@@ -10,7 +10,8 @@ Pay day T uses only ledger rows dated before T, so every input is complete when 
   4. Its code must belong to a partner whose signature verifies and whose hotkey is registered. If not: burned.
   5. On the day a payment clears the partner is owed RATE x the counted dollars (HOLD_RATE if the partner still
      holds the alpha they earned: the validator passes the list of holders), less the early share already paid
-     for it. If refunds made the early share too much, the difference is owed back.
+     for it. A founder (see founders.py) gets FOUNDER_BONUS on top of either rate. If refunds made the early
+     share too much, the difference is owed back.
   6. Refunds that arrive after clearing (those dated T-1) and any negative balance from earlier days come off.
   7. Dollars become alpha at the 7-day average alpha price.
   8. If all partners together are owed more than the miner emission of the day, everyone is scaled down by the
@@ -60,7 +61,7 @@ def _r(x: float, n: int = 6) -> float:
 
 def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: set[str], price_usd: float,
               carry_in: dict[str, float], credited_before: dict[str, dict], cfg: Config, shadow: bool = True,
-              holders: set[str] | None = None) -> DayResult:
+              holders: set[str] | None = None, founders: set[str] | None = None) -> DayResult:
     """Compute pay day `day`.
 
     rows            every ledger row dated before `day` (later rows are ignored)
@@ -69,6 +70,7 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
     price_usd       the 7-day average alpha price in dollars
     carry_in        code -> negative dollar balance from the previous pay day
     holders         hotkeys paid at HOLD_RATE today (see Validator.holders). None or empty: everyone gets RATE
+    founders        hotkeys that get FOUNDER_BONUS on top of their rate today (see founders.py)
     credited_before payment id -> {"code", "cents", "rate", "scale"} for payments credited on earlier pay days, and
                     payment id + ":early" -> {"code", "cents", "usd", "scale"} for early shares already paid
     """
@@ -79,8 +81,10 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
     cap_cents = round(cfg.CUSTOMER_CAP_USD * 100)
     holders = set(holders or ()) if cfg.HOLD_RATE > cfg.RATE else set()
 
+    founders = set(founders or ()) if cfg.FOUNDER_BONUS > 0 else set()
+
     def rate_of(hotkey: str) -> float:
-        return cfg.HOLD_RATE if hotkey in holders else cfg.RATE
+        return _r((cfg.HOLD_RATE if hotkey in holders else cfg.RATE) + (cfg.FOUNDER_BONUS if hotkey in founders else 0.0))
 
     rows = sorted((r for r in rows if r.day < day), key=lambda r: (r.at, r.id))
     payments: dict[str, Row] = {}
@@ -231,6 +235,7 @@ def score_day(day: str, rows: list[Row], partners: dict[str, str], registered: s
     res.totals = {"sales": sum(ln["sales"] for ln in lines.values()), "counted_usd": _r(sum(gross_cents.values()) / 100),
                   "early_sales": sum(ln["early_sales"] for ln in lines.values()), "early_usd": _r(sum(early_cents.values()) / 100),
                   "holders_paid": sum(1 for hk in res.hotkeys if hk in holders),
+                  "founders_paid": sum(1 for hk in res.hotkeys if hk in founders),
                   "owed_usd": _r(sum(owed.values())), "alpha_before_scale": _r(total_alpha), "alpha": _r(paid),
                   "burned_alpha": _r(cfg.MINER_SLOT_ALPHA_DAY - paid),
                   "unpaid_sales": len(res.unpaid), "unpaid_usd": _r(sum(u["usd"] for u in res.unpaid), 2)}

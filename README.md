@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Miners | share a personal link. They run no server |
-| Pay | 30 cents of alpha for every dollar a customer pays (40 cents if you hold the alpha you earn), for as long as that customer keeps paying |
+| Pay | 30 cents of alpha for every dollar a customer pays (40 cents if you hold the alpha you earn, 5 cents more for founders), for as long as that customer keeps paying |
 | Validators | read two public Fuse feeds, recompute pay with a public formula, set weights |
 | Not earned | burned through UID 0 |
 
@@ -26,6 +26,7 @@ The full steps are in [docs/miner.md](docs/miner.md).
 | Rule | Value |
 |---|---|
 | Rate | $0.30 owed per $1 a customer pays, paid in alpha |
+| Founders | +$0.05 per $1 for the first 100 partners who buy $100 of alpha with TAO on their hotkey and keep it |
 | Holding rate | $0.40 per $1 for a partner who keeps at least 90% of the alpha earned in the last 30 days staked on the hotkey |
 | How long | every payment, for as long as the customer keeps paying |
 | Crypto payment | all 30 cents the next day |

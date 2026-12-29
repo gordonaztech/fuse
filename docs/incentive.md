@@ -12,7 +12,7 @@ Pay follows sales. There is no fixed daily pot: on a day with more sales more al
 
 **Holding rate.** A partner who keeps the alpha they earn is owed **40 cents for each dollar** instead of 30.
 
-A partner can never get more than 40 cents per dollar. So buying your own plan through your own link always loses money.
+A partner can never get more than 45 cents per dollar (40 for holding, plus 5 for a founder). So buying your own plan through your own link always loses money.
 
 ## The rules
 
@@ -21,6 +21,8 @@ A partner can never get more than 40 cents per dollar. So buying your own plan t
 | `RATE` | 0.30 | dollars owed per dollar paid |
 | `HOLD_RATE` | 0.40 | dollars owed per dollar paid to a partner who is holding |
 | `HOLD_KEEP` / `HOLD_DAYS` | 0.90 / 30 | holding = the alpha staked on the hotkey is at least 90% of what it earned in the last 30 pay days |
+| `FOUNDER_BONUS` | 0.05 | added to either rate for a [founder](#founders) |
+| `FOUNDER_USD` / `FOUNDER_SLOTS` | 100 / 100 | a founder bought $100 of alpha with TAO on the hotkey and keeps it; 100 places |
 | `HOLD_CRYPTO_DAYS` | 1 | a crypto payment clears on payment day + 1 and pays all 30 cents then |
 | `CARD_EARLY_RATE` | 0.15 | the part of the 30 cents a card payment pays early |
 | `HOLD_EARLY_DAYS` | 1 | the early share is paid on payment day + 1 |
@@ -86,6 +88,27 @@ Each pay day the validator reads the alpha staked on every hotkey from the chain
 - Alpha that other people stake on the hotkey counts as stake. Alpha moved to another hotkey does not.
 - The list of holders used for a day is saved in that day's file (`inputs.holders`), so anyone can check it against the chain.
 - The sample data has no stakes, so the worked example above is at 30 cents.
+
+## Founders
+
+The first 100 partners who **buy $100 of alpha with TAO on their own hotkey, and keep it there**, get 5 cents per dollar on top of their rate: 35 cents, or 45 cents while holding. It lasts for as long as the alpha stays.
+
+The validator checks it from the public record of every buy, sell and move of alpha on the subnet (`TRADES_URL`, api.taoswap.org), counted from `FOUNDER_START`. For one hotkey:
+
+```
+bought = alpha bought with TAO through the pool and staked on the hotkey
+left   = alpha sold from the hotkey + alpha moved off it to another hotkey
+earned = alpha the hotkey was paid by this mechanism since FOUNDER_START
+net    = bought − max(0, left − earned)
+```
+
+- **Becoming a founder.** On the first pay day where `net` is at least $100 of alpha at that day's 7-day price, and a place is free, the hotkey is a founder from that pay day. The hotkey must be registered and linked to a partner code. That amount of alpha is then fixed for the hotkey: a later price change does not move it. Buy a little more than $100 to be safe.
+- **Only real buys count.** Alpha you already own, moved in from another hotkey, is not a buy. A swap in from another subnet is, because it goes through the pool. Stake added by anyone on your hotkey counts, so stake it on your own hotkey, not on a validator.
+- **Keeping it.** You may sell what the subnet paid you. On the first pay day where `net` is below your fixed amount, you stop being a founder and the hotkey cannot become one again. The place opens for someone else.
+- **Holding is counted on top.** For the [holding rate](#the-holding-rate), a founder's stake is counted less the founder amount.
+- **Places.** If more hotkeys qualify on one day than there are places, the earliest first buy wins.
+- Everything is saved in the day's file: `inputs.founders` and `inputs.founder_book` (the founders, the hotkeys that lost it, and the numbers behind each).
+- If the record of trades cannot be read on a day, yesterday's founders are kept and an alert is written.
 
 ## Fine print
 

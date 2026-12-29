@@ -255,3 +255,28 @@ def test_refund_after_clearing_takes_back_the_rate_that_was_paid(cfg):
 def test_holding_rate_can_be_switched_off(cfg):
     cfg.HOLD_RATE = 0.0
     assert hrun("2026-12-28", [pay(1, 10, "2026-12-27", kind="crypto")], cfg, {A}).codes["AAAA2222"]["owed_usd"] == 3.0
+
+
+# ---- founders ----
+def frun(day, rows, cfg, holders, founders, **kw):
+    return score_day(day, rows, PARTNERS, REG, 0.5, kw.get("carry") or {}, kw.get("credited") or {}, cfg, shadow=False,
+                     holders=holders, founders=founders)
+
+
+def test_a_founder_gets_5_cents_on_top_of_either_rate(cfg):
+    rows = [pay(1, 10, "2026-12-27", kind="crypto"), pay(2, 10, "2026-12-27", kind="crypto", code="BBBB3333")]
+    r = frun("2026-12-28", rows, cfg, {A}, {A, B})
+    assert r.codes["AAAA2222"]["owed_usd"] == 4.5 and r.codes["BBBB3333"]["owed_usd"] == 3.5      # holding, not holding
+    assert r.codes["AAAA2222"]["rate"] == 0.45 and r.credited["p2"]["rate"] == 0.35 and r.totals["founders_paid"] == 2
+
+
+def test_founder_bonus_on_a_card_comes_when_it_clears(cfg):
+    rows = [pay(1, 10, "2026-12-27")]
+    d28 = frun("2026-12-28", rows, cfg, set(), {A})
+    assert d28.codes["AAAA2222"]["owed_usd"] == 1.5                                    # the early share is 15 cents for all
+    assert frun("2027-01-26", rows, cfg, set(), {A}, credited=d28.credited).codes["AAAA2222"]["owed_usd"] == 2.0   # 35 in all
+
+
+def test_founder_bonus_can_be_switched_off(cfg):
+    cfg.FOUNDER_BONUS = 0.0
+    assert frun("2026-12-28", [pay(1, 10, "2026-12-27", kind="crypto")], cfg, set(), {A}).codes["AAAA2222"]["owed_usd"] == 3.0

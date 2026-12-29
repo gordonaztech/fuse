@@ -22,7 +22,12 @@ def build(rec: dict, uid_of: dict[str, int], cfg: Config, alerts: list[dict] | N
     notes = list(res.get("notes", [])) + list(rec["inputs"].get("partner_notes", []))
     if res["shadow"]:
         notes.insert(0, "Shadow mode: these are the amounts partners WOULD earn. Nothing is paid; all weight goes to UID 0.")
-    return {"v": 1, "netuid": cfg.NETUID, "day": rec["day"], "shadow": res["shadow"], "computed_at": rec["computed_at"],
+    fb = rec["inputs"].get("founder_book") or {}
+    for r in rows:
+        r["founder"] = r["hotkey"] in (fb.get("founders") or {})
+    founders = {"active": len(fb.get("founders") or {}), "slots": rec["inputs"]["rules"].get("FOUNDER_SLOTS", 0),
+                "need_alpha": fb.get("need_alpha", 0.0), "hotkeys": fb.get("founders") or {}, "lost": fb.get("lost") or {}}
+    return {"v": 1, "netuid": cfg.NETUID, "founders": founders, "day": rec["day"], "shadow": res["shadow"], "computed_at": rec["computed_at"],
             "version": rec.get("version", ""), "price_usd": res["price_usd"], "scale": res["scale"], "rules": rec["inputs"]["rules"],
             "totals": res["totals"], "partners": rows, "unpaid": res["unpaid"],
             "rejected_partner_entries": rec["inputs"].get("partner_rejects", []),
@@ -38,6 +43,8 @@ def markdown(b: dict) -> str:
             f"- Sales that cleared and counted: {t['sales']} (${t['counted_usd']:.2f})",
             f"- Card sales paid their early share: {t.get('early_sales', 0)} (${t.get('early_usd', 0):.2f})",
             f"- Partners paid at the holding rate: {t.get('holders_paid', 0)}",
+            f"- Founders: {b.get('founders', {}).get('active', 0)} of {b.get('founders', {}).get('slots', 0)} places taken"
+            f" (a new founder needs {b.get('founders', {}).get('need_alpha', 0):.2f} alpha bought and kept)",
             f"- Owed to partners: ${t['owed_usd']:.2f} = {t['alpha']:.4f} alpha" + (f" after scaling by {b['scale']:.4f} (more was owed than the miner emission)" if b["scale"] < 1 else ""),
             f"- {'Would be burned' if b['shadow'] else 'Burned'}: {t['burned_alpha']:.4f} of {b['rules']['MINER_SLOT_ALPHA_DAY']:g} alpha",
             f"- Cleared sales that earned nothing: {t['unpaid_sales']} (${t['unpaid_usd']:.2f})", ""]

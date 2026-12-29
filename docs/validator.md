@@ -127,6 +127,9 @@ Every number in `fusesn/config.py` can be set with a `FUSE_` env var, in the env
 | `FUSE_SETTLE_HOURS` | `1` | wait after 00:00 UTC before computing the day |
 | `FUSE_RECHECK_DAYS` | `50` | how many past days are re-read each day |
 | `FUSE_HOLD_RATE`, `FUSE_HOLD_KEEP`, `FUSE_HOLD_DAYS` | `0.40`, `0.90`, `30` | the holding rate |
+| `FUSE_FOUNDER_BONUS`, `FUSE_FOUNDER_USD`, `FUSE_FOUNDER_SLOTS` | `0.05`, `100`, `100` | founders. `FUSE_FOUNDER_SLOTS=0` switches them off |
+| `FUSE_FOUNDER_START` | empty | founder buys count from 00:00 UTC of this day. Empty = the first pay day |
+| `FUSE_TRADES_URL` | `https://api.taoswap.org/v1/trades/` | the public record of alpha buys, sells and moves, read once a day for the founder check |
 | `FUSE_RATE`, `FUSE_CARD_EARLY_RATE`, `FUSE_HOLD_EARLY_DAYS`, `FUSE_HOLD_CARD_DAYS`, `FUSE_HOLD_CRYPTO_DAYS`, `FUSE_CUSTOMER_CAP_USD`, `FUSE_MINER_SLOT_ALPHA_DAY`, `FUSE_PRICE_DAYS` | `0.30`, `0.15`, `1`, `30`, `1`, `500`, `2376`, `7` | the pay rules |
 | `FUSE_ALPHA_USD` | `0` | above 0 fixes the price. Tests only. Never on a live validator |
 | `FUSE_WEIGHTS_INTERVAL_BLOCKS` | `360` | blocks between weights calls |
@@ -155,7 +158,7 @@ python scripts/run_validator.py --day 2026-12-28 --state-dir /tmp/fuse-check
 1. Open `state/ledger/<payment day>.json` and find the row.
 2. Clearing day = payment day + 30 (card) or + 1 (crypto). A card payment also pays an early share on payment day + 1.
 3. Counted dollars = the amount, less refunds dated before that day, limited by the $500 customer cap.
-4. Owed = counted × 0.15 on the early day. On the clearing day: counted × 0.30 (× 0.40 if the hotkey is in `inputs.holders` of that day), less the early share already paid (`credited` in the early day's file, key `<id>:early`).
+4. Owed = counted × 0.15 on the early day. On the clearing day: counted × 0.30 (× 0.40 if the hotkey is in `inputs.holders` of that day, plus 0.05 if it is in `inputs.founders`), less the early share already paid (`credited` in the early day's file, key `<id>:early`).
 5. Alpha = owed ÷ `price_usd` in `state/days/<clearing day>.json`.
 6. Weight = alpha ÷ 2,376.
 
@@ -167,6 +170,7 @@ Be aware of these before you rely on this code.
 
 - **The btcli calls have not been run from this repository.** The metagraph read (`btcli --json subnets metagraph 47`) and the weights call (`btcli weights set --netuid 47 --uids … --weights … --yes`) are copied from the previous SN47 validator, where they worked with btcli 11.3.2. Do a `--dry-run` and read the logged command first.
 - **The price sources are third parties.** Alpha price in TAO comes from Taoswap daily candles; TAO in dollars comes from CoinGecko's daily series. Two validators should get the same numbers for finished days, but this has not been tested across machines.
+- **The founder check reads a third party.** Alpha buys, sells and moves come from api.taoswap.org. If it cannot be read, yesterday's founders are kept and an alert `FOUNDERS NOT CHECKED` is written. The reader was tried on real SN47 trades on Dec 29 2026; it has not run inside a live validator yet.
 - **The hash covers each day separately.** There is no on-chain fingerprint yet, so "the feed did not change" rests on validators' own copies.
 - The feeds are served by Fuse. See [incentive.md](incentive.md#what-validators-can-and-cannot-verify).
 

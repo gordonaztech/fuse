@@ -40,6 +40,10 @@ class Config:
     HOLD_RATE: float = 0.40               # the rate for a partner who still holds the alpha they earned (see HOLD_KEEP)
     HOLD_KEEP: float = 0.90               # holding = alpha staked on the hotkey >= this share of what it earned in HOLD_DAYS
     HOLD_DAYS: int = 30                   # earnings of this many past pay days are compared with the stake
+    FOUNDER_BONUS: float = 0.05           # added to the rate of a founder, on top of RATE or HOLD_RATE (see founders.py)
+    FOUNDER_USD: float = 100.0            # a founder bought this many dollars of alpha with TAO on the hotkey, and keeps it
+    FOUNDER_SLOTS: int = 100              # at most this many founders at one time. 0 switches founders off
+    FOUNDER_START: str = ""               # buys count from 00:00 UTC of this day (YYYY-MM-DD). Empty = the first pay day
     CARD_EARLY_RATE: float = 0.15         # the part of RATE paid early on a card payment; the rest is paid when it clears
     HOLD_EARLY_DAYS: int = 1              # the early share of a card payment is paid on payment day + 1
     HOLD_CARD_DAYS: int = 30              # a card payment clears on payment day + 30
@@ -51,6 +55,7 @@ class Config:
     PRICE_DAYS: int = 7
     ALPHA_USD: float = 0.0                # > 0 fixes the price (tests and dry runs only; never on a live validator)
     TAOSWAP_URL: str = "https://api.taoswap.org/v1/subnet-price-history/?netuid={netuid}&resolution=D&limit={limit}"
+    TRADES_URL: str = "https://api.taoswap.org/v1/trades/"    # every buy, sell and move of alpha, for the founder check
     TAO_USD_URL: str = "https://api.coingecko.com/api/v3/coins/bittensor/market_chart?vs_currency=usd&days={days}&interval=daily"
 
     # mode
@@ -73,7 +78,7 @@ class Config:
 
     def pay_rules(self) -> dict:
         """The values that decide pay. Saved with each day so a replay uses the rules of that day."""
-        keys = ("RATE", "HOLD_RATE", "HOLD_KEEP", "HOLD_DAYS", "CARD_EARLY_RATE", "HOLD_EARLY_DAYS", "HOLD_CARD_DAYS", "HOLD_CRYPTO_DAYS", "CUSTOMER_CAP_USD",
+        keys = ("RATE", "HOLD_RATE", "HOLD_KEEP", "HOLD_DAYS", "FOUNDER_BONUS", "FOUNDER_USD", "FOUNDER_SLOTS", "FOUNDER_START", "CARD_EARLY_RATE", "HOLD_EARLY_DAYS", "HOLD_CARD_DAYS", "HOLD_CRYPTO_DAYS", "CUSTOMER_CAP_USD",
                 "MINER_SLOT_ALPHA_DAY", "PRICE_DAYS", "SIGN_MESSAGE")
         d = asdict(self)
         return {k: d[k] for k in keys}

@@ -56,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--day", help="recompute this pay day (YYYY-MM-DD) and print it. Sends nothing, saves no result")
     ap.add_argument("--fixtures", help="read the feeds from this folder instead of FUSE_API (partners.json, sales/)")
     ap.add_argument("--metagraph", help="read the metagraph from this JSON file instead of the chain")
+    ap.add_argument("--trades", help="read alpha buys and sells from this JSON file instead of the public record (founders)")
     ap.add_argument("--price", type=float, help="fixed alpha price in dollars (tests and dry runs)")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args(argv)
@@ -67,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     from .config import Config
     from .days import is_day
     from .feeds import FileFeeds, HttpFeeds
+    from .founders import FileTrades, TaoswapTrades
     from .scoring import DayResult, weights
     from .validator import Validator
 
@@ -81,13 +83,14 @@ def main(argv: list[str] | None = None) -> int:
                            wallet_path=a.wallet_path, dry_run=dry)
     if not dry and not (a.wallet and a.hotkey):
         ap.error("--wallet and --hotkey are needed to set weights (or use --dry-run)")
-    if not dry and (a.fixtures or a.price):
-        ap.error("--fixtures and --price are for --dry-run and --day only")
+    if not dry and (a.fixtures or a.price or a.trades):
+        ap.error("--fixtures, --trades and --price are for --dry-run and --day only")
     if not sig.available():
         print('No sr25519 library found. Install it: pip install "bittensor-wallet>=4.0,<5"', file=sys.stderr)
         return 2
     px = price_mod.FixedPrice(a.price) if a.price else price_mod.from_config(cfg)
-    v = Validator(cfg, feeds, chain, px, a.state_dir)
+    trades = FileTrades(a.trades) if a.trades else (None if a.fixtures else TaoswapTrades(cfg))
+    v = Validator(cfg, feeds, chain, px, a.state_dir, trades=trades)
 
     if a.day:
         if not is_day(a.day):
@@ -105,8 +108,8 @@ def main(argv: list[str] | None = None) -> int:
             # fresh: use a scratch copy of the state so nothing is saved as the day's result
             print(f"Pay day {a.day} is not saved in {a.state_dir}: computing it from the feeds as they are now.")
             with tempfile.TemporaryDirectory() as tmp:
-                scratch = Validator(cfg, feeds, chain, px, tmp)
-                scratch.days_dir, scratch.store = v.days_dir, v.store   # read earlier days, keep the ledger copy
+                scratch = Validator(cfg, feeds, chain, px, tmp, trades=trades)
+                scratch.days_dir, scratch.store, scratch.meta = v.days_dir, v.store, dict(v.meta)   # read earlier days, keep the ledger copy
                 rec = scratch.compute(a.day, snap, save=False)
             same = True
         res = DayResult.from_json(rec["result"])
